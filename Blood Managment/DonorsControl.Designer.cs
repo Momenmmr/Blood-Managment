@@ -1,0 +1,230 @@
+﻿namespace Blood_Managment
+{
+    partial class DonorsControl
+    {
+        /// <summary> 
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary> 
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Component Designer generated code
+
+        /// <summary> 
+        /// Required method for Designer support - do not modify 
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            lblDonorsTitle = new Label();
+            lblDonorsSubtitle = new Label();
+            lblSearch = new Label();
+            txtSearchDonors = new TextBox();
+            dgvDonors = new DataGridView();
+            colDonorId = new DataGridViewTextBoxColumn();
+            colDonorName = new DataGridViewTextBoxColumn();
+            colDonorAge = new DataGridViewTextBoxColumn();
+            colDonorBloodType = new DataGridViewTextBoxColumn();
+            colDonorPhone = new DataGridViewTextBoxColumn();
+            colLastDonation = new DataGridViewTextBoxColumn();
+            btnAddDonation = new Button();
+            ((System.ComponentModel.ISupportInitialize)dgvDonors).BeginInit();
+            SuspendLayout();
+            // 
+            // lblDonorsTitle
+            // 
+            lblDonorsTitle.AutoSize = true;
+            lblDonorsTitle.Font = new Font("Segoe UI", 22F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblDonorsTitle.ForeColor = Color.FromArgb(37, 37, 37);
+            lblDonorsTitle.Location = new Point(30, 30);
+            lblDonorsTitle.Name = "lblDonorsTitle";
+            lblDonorsTitle.Size = new Size(148, 50);
+            lblDonorsTitle.TabIndex = 0;
+            lblDonorsTitle.Text = "Donors";
+            // 
+            // lblDonorsSubtitle
+            // 
+            lblDonorsSubtitle.AutoSize = true;
+            lblDonorsSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblDonorsSubtitle.ForeColor = Color.FromArgb(119, 119, 119);
+            lblDonorsSubtitle.Location = new Point(30, 72);
+            lblDonorsSubtitle.Name = "lblDonorsSubtitle";
+            lblDonorsSubtitle.Size = new Size(260, 23);
+            lblDonorsSubtitle.TabIndex = 1;
+            lblDonorsSubtitle.Text = "Manage registered blood donors";
+            // 
+            // lblSearch
+            // 
+            lblSearch.AutoSize = true;
+            lblSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblSearch.ForeColor = Color.FromArgb(37, 37, 37);
+            lblSearch.Location = new Point(30, 110);
+            lblSearch.Name = "lblSearch";
+            lblSearch.Size = new Size(138, 23);
+            lblSearch.TabIndex = 2;
+            lblSearch.Text = "Search donors...";
+            // 
+            // txtSearchDonors
+            // 
+            txtSearchDonors.BackColor = Color.White;
+            txtSearchDonors.BorderStyle = BorderStyle.FixedSingle;
+            txtSearchDonors.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txtSearchDonors.ForeColor = Color.FromArgb(51, 51, 51);
+            txtSearchDonors.Location = new Point(30, 134);
+            txtSearchDonors.Name = "txtSearchDonors";
+            txtSearchDonors.PlaceholderText = "Search by name or donor ID...";
+            txtSearchDonors.Size = new Size(360, 30);
+            txtSearchDonors.TabIndex = 3;
+            // 
+            // dgvDonors
+            // 
+            dgvDonors.AllowUserToAddRows = false;
+            dgvDonors.AllowUserToDeleteRows = false;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(247, 245, 246);
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 51, 51);
+            dgvDonors.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dgvDonors.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvDonors.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvDonors.BackgroundColor = Color.White;
+            dgvDonors.BorderStyle = BorderStyle.None;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = Color.FromArgb(240, 238, 240);
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle2.ForeColor = Color.FromArgb(37, 37, 37);
+            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(240, 238, 240);
+            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(37, 37, 37);
+            dgvDonors.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dgvDonors.ColumnHeadersHeight = 42;
+            dgvDonors.Columns.AddRange(new DataGridViewColumn[] { colDonorId, colDonorName, colDonorAge, colDonorBloodType, colDonorPhone, colLastDonation });
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = Color.White;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle3.ForeColor = Color.FromArgb(51, 51, 51);
+            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(243, 218, 221);
+            dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(37, 37, 37);
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
+            dgvDonors.DefaultCellStyle = dataGridViewCellStyle3;
+            dgvDonors.EnableHeadersVisualStyles = false;
+            dgvDonors.GridColor = Color.FromArgb(229, 225, 226);
+            dgvDonors.Location = new Point(30, 185);
+            dgvDonors.MultiSelect = false;
+            dgvDonors.Name = "dgvDonors";
+            dgvDonors.ReadOnly = true;
+            dgvDonors.RowHeadersVisible = false;
+            dgvDonors.RowHeadersWidth = 51;
+            dgvDonors.RowTemplate.Height = 38;
+            dgvDonors.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvDonors.Size = new Size(960, 350);
+            dgvDonors.TabIndex = 4;
+            // 
+            // colDonorId
+            // 
+            colDonorId.HeaderText = "Donor ID";
+            colDonorId.MinimumWidth = 6;
+            colDonorId.Name = "colDonorId";
+            colDonorId.ReadOnly = true;
+            // 
+            // colDonorName
+            // 
+            colDonorName.HeaderText = "Name";
+            colDonorName.MinimumWidth = 6;
+            colDonorName.Name = "colDonorName";
+            colDonorName.ReadOnly = true;
+            // 
+            // colDonorAge
+            // 
+            colDonorAge.HeaderText = "Age";
+            colDonorAge.MinimumWidth = 6;
+            colDonorAge.Name = "colDonorAge";
+            colDonorAge.ReadOnly = true;
+            // 
+            // colDonorBloodType
+            // 
+            colDonorBloodType.HeaderText = "Blood Type";
+            colDonorBloodType.MinimumWidth = 6;
+            colDonorBloodType.Name = "colDonorBloodType";
+            colDonorBloodType.ReadOnly = true;
+            // 
+            // colDonorPhone
+            // 
+            colDonorPhone.HeaderText = "Phone";
+            colDonorPhone.MinimumWidth = 6;
+            colDonorPhone.Name = "colDonorPhone";
+            colDonorPhone.ReadOnly = true;
+            // 
+            // colLastDonation
+            // 
+            colLastDonation.HeaderText = "Last Donation";
+            colLastDonation.MinimumWidth = 6;
+            colLastDonation.Name = "colLastDonation";
+            colLastDonation.ReadOnly = true;
+            // 
+            // btnAddDonation
+            // 
+            btnAddDonation.BackColor = Color.FromArgb(165, 42, 50);
+            btnAddDonation.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAddDonation.Cursor = Cursors.Hand;
+            btnAddDonation.FlatAppearance.BorderSize = 0;
+            btnAddDonation.FlatAppearance.MouseOverBackColor = Color.FromArgb(116, 27, 37);
+            btnAddDonation.FlatStyle = FlatStyle.Flat;
+            btnAddDonation.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnAddDonation.ForeColor = Color.White;
+            btnAddDonation.Location = new Point(840, 134);
+            btnAddDonation.Name = "btnAddDonation";
+            btnAddDonation.Size = new Size(160, 42);
+            btnAddDonation.TabIndex = 5;
+            btnAddDonation.Text = "+ Add Donor";
+            btnAddDonation.UseVisualStyleBackColor = false;
+            // 
+            // DonorsControl
+            // 
+            AccessibleName = "DonorsControl";
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(244, 243, 244);
+            Controls.Add(btnAddDonation);
+            Controls.Add(dgvDonors);
+            Controls.Add(txtSearchDonors);
+            Controls.Add(lblSearch);
+            Controls.Add(lblDonorsSubtitle);
+            Controls.Add(lblDonorsTitle);
+            Name = "DonorsControl";
+            Size = new Size(1020, 606);
+            Load += DonorsControl_Load;
+            ((System.ComponentModel.ISupportInitialize)dgvDonors).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private Label lblDonorsTitle;
+        private Label lblDonorsSubtitle;
+        private Label lblSearch;
+        private TextBox txtSearchDonors;
+        private DataGridView dgvDonors;
+        private DataGridViewTextBoxColumn colDonorId;
+        private DataGridViewTextBoxColumn colDonorName;
+        private DataGridViewTextBoxColumn colDonorAge;
+        private DataGridViewTextBoxColumn colDonorBloodType;
+        private DataGridViewTextBoxColumn colDonorPhone;
+        private DataGridViewTextBoxColumn colLastDonation;
+        private Button btnAddDonation;
+    }
+}
