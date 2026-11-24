@@ -29,8 +29,6 @@
         private void InitializeComponent()
         {
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            btnNewRequest = new Button();
-            btnNewDonation = new Button();
             dgvPriorityRequests = new DataGridView();
             colName = new DataGridViewTextBoxColumn();
             colAge = new DataGridViewTextBoxColumn();
@@ -63,36 +61,6 @@
             pnlTotalDonors.SuspendLayout();
             SuspendLayout();
             // 
-            // btnNewRequest
-            // 
-            btnNewRequest.BackColor = Color.White;
-            btnNewRequest.Cursor = Cursors.Hand;
-            btnNewRequest.FlatAppearance.BorderColor = Color.FromArgb(165, 42, 50);
-            btnNewRequest.FlatStyle = FlatStyle.Flat;
-            btnNewRequest.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnNewRequest.ForeColor = Color.FromArgb(165, 42, 50);
-            btnNewRequest.Location = new Point(458, 625);
-            btnNewRequest.Name = "btnNewRequest";
-            btnNewRequest.Size = new Size(160, 42);
-            btnNewRequest.TabIndex = 24;
-            btnNewRequest.Text = "+ New Request";
-            btnNewRequest.UseVisualStyleBackColor = false;
-            // 
-            // btnNewDonation
-            // 
-            btnNewDonation.BackColor = Color.FromArgb(165, 42, 50);
-            btnNewDonation.Cursor = Cursors.Hand;
-            btnNewDonation.FlatAppearance.BorderSize = 0;
-            btnNewDonation.FlatStyle = FlatStyle.Flat;
-            btnNewDonation.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnNewDonation.ForeColor = Color.White;
-            btnNewDonation.Location = new Point(265, 625);
-            btnNewDonation.Name = "btnNewDonation";
-            btnNewDonation.Size = new Size(160, 42);
-            btnNewDonation.TabIndex = 23;
-            btnNewDonation.Text = "+ New Donation";
-            btnNewDonation.UseVisualStyleBackColor = false;
-            // 
             // dgvPriorityRequests
             // 
             dgvPriorityRequests.AllowUserToAddRows = false;
@@ -102,12 +70,12 @@
             dgvPriorityRequests.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvPriorityRequests.ColumnHeadersHeight = 29;
             dgvPriorityRequests.Columns.AddRange(new DataGridViewColumn[] { colName, colAge, colBloodType, colAmount, colStatus });
-            dgvPriorityRequests.Location = new Point(264, 406);
+            dgvPriorityRequests.Location = new Point(112, 408);
             dgvPriorityRequests.Name = "dgvPriorityRequests";
             dgvPriorityRequests.ReadOnly = true;
             dgvPriorityRequests.RowHeadersVisible = false;
             dgvPriorityRequests.RowHeadersWidth = 51;
-            dgvPriorityRequests.Size = new Size(850, 180);
+            dgvPriorityRequests.Size = new Size(850, 280);
             dgvPriorityRequests.TabIndex = 22;
             // 
             // colName
@@ -150,7 +118,7 @@
             lblPriorityRequests.AutoSize = true;
             lblPriorityRequests.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblPriorityRequests.ForeColor = Color.FromArgb(37, 37, 37);
-            lblPriorityRequests.Location = new Point(264, 371);
+            lblPriorityRequests.Location = new Point(112, 373);
             lblPriorityRequests.Name = "lblPriorityRequests";
             lblPriorityRequests.Size = new Size(190, 30);
             lblPriorityRequests.TabIndex = 21;
@@ -163,7 +131,7 @@
             pnlLowStock.Controls.Add(lblLowStock);
             pnlLowStock.Controls.Add(lblLowStockTitle);
             pnlLowStock.Controls.Add(pnlLowStockAccent);
-            pnlLowStock.Location = new Point(624, 216);
+            pnlLowStock.Location = new Point(472, 218);
             pnlLowStock.Name = "pnlLowStock";
             pnlLowStock.Size = new Size(330, 85);
             pnlLowStock.TabIndex = 20;
@@ -207,7 +175,7 @@
             pnlRequests.Controls.Add(lblRequests);
             pnlRequests.Controls.Add(lblRequestsTitle);
             pnlRequests.Controls.Add(pnlRequestsAccent);
-            pnlRequests.Location = new Point(264, 216);
+            pnlRequests.Location = new Point(112, 218);
             pnlRequests.Name = "pnlRequests";
             pnlRequests.Size = new Size(330, 85);
             pnlRequests.TabIndex = 19;
@@ -251,7 +219,7 @@
             pnlTotalUnits.Controls.Add(lblTotalUnits);
             pnlTotalUnits.Controls.Add(lblTotalUnitsTitle);
             pnlTotalUnits.Controls.Add(pnlTotalUnitsAccent);
-            pnlTotalUnits.Location = new Point(624, 111);
+            pnlTotalUnits.Location = new Point(472, 113);
             pnlTotalUnits.Name = "pnlTotalUnits";
             pnlTotalUnits.Size = new Size(330, 85);
             pnlTotalUnits.TabIndex = 18;
@@ -295,7 +263,7 @@
             pnlTotalDonors.Controls.Add(lblTotalDonors);
             pnlTotalDonors.Controls.Add(lblTotalDonorsTitle);
             pnlTotalDonors.Controls.Add(pnlTotalDonorsAccent);
-            pnlTotalDonors.Location = new Point(264, 111);
+            pnlTotalDonors.Location = new Point(112, 113);
             pnlTotalDonors.Name = "pnlTotalDonors";
             pnlTotalDonors.Size = new Size(330, 85);
             pnlTotalDonors.TabIndex = 17;
@@ -338,7 +306,7 @@
             lblPageSubtitle.BackColor = Color.Transparent;
             lblPageSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblPageSubtitle.ForeColor = Color.FromArgb(119, 119, 119);
-            lblPageSubtitle.Location = new Point(244, 61);
+            lblPageSubtitle.Location = new Point(92, 63);
             lblPageSubtitle.Name = "lblPageSubtitle";
             lblPageSubtitle.Size = new Size(138, 23);
             lblPageSubtitle.TabIndex = 16;
@@ -350,7 +318,7 @@
             lblPageTitle.BackColor = Color.Transparent;
             lblPageTitle.Font = new Font("Segoe UI", 22F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblPageTitle.ForeColor = Color.FromArgb(37, 37, 37);
-            lblPageTitle.Location = new Point(244, 21);
+            lblPageTitle.Location = new Point(92, 23);
             lblPageTitle.Name = "lblPageTitle";
             lblPageTitle.Size = new Size(211, 50);
             lblPageTitle.TabIndex = 15;
@@ -362,8 +330,6 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(244, 243, 244);
-            Controls.Add(btnNewRequest);
-            Controls.Add(btnNewDonation);
             Controls.Add(dgvPriorityRequests);
             Controls.Add(lblPriorityRequests);
             Controls.Add(pnlLowStock);
@@ -390,8 +356,6 @@
 
         #endregion
 
-        private Button btnNewRequest;
-        private Button btnNewDonation;
         private DataGridView dgvPriorityRequests;
         private DataGridViewTextBoxColumn colName;
         private DataGridViewTextBoxColumn colAge;

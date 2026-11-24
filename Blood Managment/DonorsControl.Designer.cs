@@ -43,6 +43,7 @@
             colDonorPhone = new DataGridViewTextBoxColumn();
             colLastDonation = new DataGridViewTextBoxColumn();
             btnAddDonation = new Button();
+            btnRecordDonation = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvDonors).BeginInit();
             SuspendLayout();
             // 
@@ -185,12 +186,30 @@
             btnAddDonation.FlatStyle = FlatStyle.Flat;
             btnAddDonation.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnAddDonation.ForeColor = Color.White;
-            btnAddDonation.Location = new Point(840, 134);
+            btnAddDonation.Location = new Point(670, 134);
             btnAddDonation.Name = "btnAddDonation";
             btnAddDonation.Size = new Size(160, 42);
             btnAddDonation.TabIndex = 5;
             btnAddDonation.Text = "+ Add Donor";
             btnAddDonation.UseVisualStyleBackColor = false;
+            // 
+            // btnRecordDonation
+            // 
+            btnRecordDonation.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnRecordDonation.BackColor = Color.FromArgb(165, 42, 50);
+            btnRecordDonation.Cursor = Cursors.Hand;
+            btnRecordDonation.FlatAppearance.BorderSize = 0;
+            btnRecordDonation.FlatAppearance.MouseOverBackColor = Color.FromArgb(116, 27, 37);
+            btnRecordDonation.FlatStyle = FlatStyle.Flat;
+            btnRecordDonation.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnRecordDonation.ForeColor = Color.White;
+            btnRecordDonation.Location = new Point(840, 134);
+            btnRecordDonation.Name = "btnRecordDonation";
+            btnRecordDonation.Size = new Size(160, 42);
+            btnRecordDonation.TabIndex = 6;
+            btnRecordDonation.Text = "Record Donation";
+            btnRecordDonation.UseVisualStyleBackColor = false;
+            // 
             // 
             // DonorsControl
             // 
@@ -198,6 +217,7 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(244, 243, 244);
+            Controls.Add(btnRecordDonation);
             Controls.Add(btnAddDonation);
             Controls.Add(dgvDonors);
             Controls.Add(txtSearchDonors);
@@ -226,5 +246,6 @@
         private DataGridViewTextBoxColumn colDonorPhone;
         private DataGridViewTextBoxColumn colLastDonation;
         private Button btnAddDonation;
+        private Button btnRecordDonation;
     }
 }

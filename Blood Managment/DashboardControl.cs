@@ -13,11 +13,40 @@ namespace Blood_Managment
         public DashboardControl()
         {
             InitializeComponent();
+            SharedData.DataChanged += SharedData_DataChanged;
+            InventoryManager.InventoryChanged += InventoryManager_InventoryChanged;
+            RefreshDashboard();
         }
 
-        private void DashboardControl_Load(object sender, EventArgs e)
+        private void DashboardControl_Load(object? sender, EventArgs e)
         {
-
+            RefreshDashboard();
         }
+
+        private void SharedData_DataChanged(object? sender, EventArgs e)
+        {
+            RefreshDashboard();
+        }
+
+        private void InventoryManager_InventoryChanged(object? sender, EventArgs e)
+        {
+            RefreshDashboard();
+        }
+
+        private void RefreshDashboard()
+        {
+            IReadOnlyList<InventoryStock> stocks = InventoryManager.GetAllStocks();
+            lblTotalUnits.Text = stocks.Sum(stock => stock.TotalUnits).ToString();
+            lblRequests.Text = SharedData.Requests.Count.ToString();
+            lblLowStock.Text = stocks.Count(stock => stock.Status is "Low Stock" or "Critical").ToString();
+            lblTotalDonors.Text = SharedData.Donors.Count.ToString();
+
+            dgvPriorityRequests.Rows.Clear();
+            foreach (RequestItem request in SharedData.Requests.Where(request => request.Priority == "Urgent"))
+            {
+                dgvPriorityRequests.Rows.Add(request.PatientName, "-", request.BloodType, request.UnitsRequired, request.Status);
+            }
+        }
+
     }
 }

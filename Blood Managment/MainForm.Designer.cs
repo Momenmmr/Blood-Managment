@@ -81,7 +81,7 @@
             // 
             // button2
             // 
-            button2.AccessibleName = "btnDashboard";
+            button2.AccessibleName = "btnRequests";
             button2.BackColor = Color.FromArgb(165, 42, 50);
             button2.Cursor = Cursors.Hand;
             button2.FlatAppearance.BorderSize = 0;
@@ -100,7 +100,7 @@
             // 
             // button3
             // 
-            button3.AccessibleName = "btnDashboard";
+            button3.AccessibleName = "btnInventory";
             button3.BackColor = Color.FromArgb(165, 42, 50);
             button3.Cursor = Cursors.Hand;
             button3.FlatAppearance.BorderSize = 0;
@@ -119,7 +119,7 @@
             // 
             // button4
             // 
-            button4.AccessibleName = "btnDashboard";
+            button4.AccessibleName = "btnDonors";
             button4.BackColor = Color.FromArgb(165, 42, 50);
             button4.Cursor = Cursors.Hand;
             button4.FlatAppearance.BorderSize = 0;
