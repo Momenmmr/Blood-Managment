@@ -69,12 +69,5 @@ namespace Blood_Managment
             page.Visible = true;
         }
 
-        private void Form1_Load(object? sender, EventArgs e)
-        {
-        }
-
-        private void pnlContent_Paint(object sender, PaintEventArgs e)
-        {
-        }
     }
 }

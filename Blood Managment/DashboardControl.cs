@@ -15,7 +15,14 @@ namespace Blood_Managment
             InitializeComponent();
             SharedData.DataChanged += SharedData_DataChanged;
             InventoryManager.InventoryChanged += InventoryManager_InventoryChanged;
+            Disposed += DashboardControl_Disposed;
             RefreshDashboard();
+        }
+
+        private void DashboardControl_Disposed(object? sender, EventArgs e)
+        {
+            SharedData.DataChanged -= SharedData_DataChanged;
+            InventoryManager.InventoryChanged -= InventoryManager_InventoryChanged;
         }
 
         private void DashboardControl_Load(object? sender, EventArgs e)

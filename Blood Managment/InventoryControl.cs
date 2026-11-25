@@ -6,8 +6,14 @@ namespace Blood_Managment
         {
             InitializeComponent();
             InventoryManager.InventoryChanged += InventoryManager_InventoryChanged;
+            Disposed += InventoryControl_Disposed;
             txtSearchInventory.TextChanged += txtSearchInventory_TextChanged;
             RefreshInventoryRows();
+        }
+
+        private void InventoryControl_Disposed(object? sender, EventArgs e)
+        {
+            InventoryManager.InventoryChanged -= InventoryManager_InventoryChanged;
         }
 
         public void RefreshFromSharedInventory()
