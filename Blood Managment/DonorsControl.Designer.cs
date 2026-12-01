@@ -43,6 +43,9 @@
             colLastDonation = new DataGridViewTextBoxColumn();
             btnAddDonation = new Button();
             btnRecordDonation = new Button();
+            progressBarDonors = new ProgressBar();
+            lblDonorRefreshStatus = new Label();
+            btnCancelRefresh = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvDonors).BeginInit();
             SuspendLayout();
             // 
@@ -198,12 +201,53 @@
             btnRecordDonation.Text = "Record Donation";
             btnRecordDonation.UseVisualStyleBackColor = false;
             // 
+            // progressBarDonors
+            // 
+            progressBarDonors.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            progressBarDonors.Location = new Point(30, 550);
+            progressBarDonors.Name = "progressBarDonors";
+            progressBarDonors.Size = new Size(620, 18);
+            progressBarDonors.TabIndex = 7;
+            progressBarDonors.Visible = false;
+            // 
+            // lblDonorRefreshStatus
+            // 
+            lblDonorRefreshStatus.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            lblDonorRefreshStatus.AutoEllipsis = true;
+            lblDonorRefreshStatus.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblDonorRefreshStatus.ForeColor = Color.FromArgb(37, 37, 37);
+            lblDonorRefreshStatus.Location = new Point(30, 572);
+            lblDonorRefreshStatus.Name = "lblDonorRefreshStatus";
+            lblDonorRefreshStatus.Size = new Size(780, 24);
+            lblDonorRefreshStatus.TabIndex = 8;
+            lblDonorRefreshStatus.Visible = false;
+            // 
+            // btnCancelRefresh
+            // 
+            btnCancelRefresh.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnCancelRefresh.BackColor = Color.FromArgb(165, 42, 50);
+            btnCancelRefresh.Cursor = Cursors.Hand;
+            btnCancelRefresh.FlatAppearance.BorderSize = 0;
+            btnCancelRefresh.FlatStyle = FlatStyle.Flat;
+            btnCancelRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnCancelRefresh.ForeColor = Color.White;
+            btnCancelRefresh.Location = new Point(840, 548);
+            btnCancelRefresh.Name = "btnCancelRefresh";
+            btnCancelRefresh.Size = new Size(160, 42);
+            btnCancelRefresh.TabIndex = 9;
+            btnCancelRefresh.Text = "Cancel Refresh";
+            btnCancelRefresh.UseVisualStyleBackColor = false;
+            btnCancelRefresh.Visible = false;
+            // 
             // DonorsControl
             // 
             AccessibleName = "DonorsControl";
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(244, 243, 244);
+            Controls.Add(btnCancelRefresh);
+            Controls.Add(lblDonorRefreshStatus);
+            Controls.Add(progressBarDonors);
             Controls.Add(btnRecordDonation);
             Controls.Add(btnAddDonation);
             Controls.Add(dgvDonors);
@@ -232,5 +276,8 @@
         private DataGridViewTextBoxColumn colLastDonation;
         private Button btnAddDonation;
         private Button btnRecordDonation;
+        private ProgressBar progressBarDonors;
+        private Label lblDonorRefreshStatus;
+        private Button btnCancelRefresh;
     }
 }

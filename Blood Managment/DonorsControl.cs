@@ -2,8 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
 
@@ -11,6 +14,10 @@ namespace Blood_Managment
 {
     public partial class DonorsControl : UserControl
     {
+        private int refreshRequestNumber;
+        private readonly object refreshSync = new();
+        private CancellationTokenSource? activeRefreshCts;
+
         public DonorsControl()
         {
             InitializeComponent();
@@ -18,29 +25,84 @@ namespace Blood_Managment
             txtSearchDonors.TextChanged += txtSearchDonors_TextChanged;
             btnAddDonation.Click += btnAddDonation_Click;
             btnRecordDonation.Click += btnRecordDonation_Click;
-
-            RefreshDonors();
+            btnCancelRefresh.Click += btnCancelRefresh_Click;
+            Disposed += DonorsControl_Disposed;
         }
 
-        private void DonorsControl_Load(object? sender, EventArgs e)
+        private void DonorsControl_Disposed(object? sender, EventArgs e)
         {
-            RefreshDonors();
+            lock (refreshSync)
+            {
+                activeRefreshCts?.Cancel();
+            }
         }
 
-        private void txtSearchDonors_TextChanged(object? sender, EventArgs e)
+        private void btnCancelRefresh_Click(object? sender, EventArgs e)
         {
-            RefreshDonors();
+            lock (refreshSync)
+            {
+                activeRefreshCts?.Cancel();
+            }
         }
 
-        public void RefreshDonors()
+        private async void txtSearchDonors_TextChanged(object? sender, EventArgs e)
         {
+            await RefreshDonorsAsync();
+        }
+
+        public async Task RefreshDonorsAsync()
+        {
+            int requestNumber = ++refreshRequestNumber;
+            CancellationTokenSource refreshCts = new();
+
+            lock (refreshSync)
+            {
+                activeRefreshCts?.Cancel();
+                activeRefreshCts = refreshCts;
+            }
+
+            CancellationToken cancellationToken = refreshCts.Token;
+            string search = txtSearchDonors.Text.Trim();
+            progressBarDonors.Visible = true;
+            progressBarDonors.Value = 0;
+            lblDonorRefreshStatus.Visible = true;
+            lblDonorRefreshStatus.Text = "Counting matching donors...";
+            btnCancelRefresh.Visible = true;
+            btnCancelRefresh.Enabled = true;
+
+            IProgress<DonorRefreshProgress> progress = new Progress<DonorRefreshProgress>(report =>
+            {
+                if (!IsDisposed &&
+                    requestNumber == refreshRequestNumber &&
+                    !cancellationToken.IsCancellationRequested)
+                {
+                    progressBarDonors.Value = Math.Clamp(report.Percent, 0, 99);
+                    lblDonorRefreshStatus.Text = report.Status;
+                }
+            });
+
             try
             {
-                string search = txtSearchDonors.Text.Trim();
+                List<object?[]> donorRecords = new();
+                int totalRecords;
+                string searchPattern = "%" + search + "%";
 
                 using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    con.Open();
+                    await con.OpenAsync(cancellationToken);
+
+                    using (SqlCommand countCommand = new(
+                        @"SELECT COUNT(*)
+                          FROM Donors
+                          WHERE DonorID LIKE @Search OR DonorName LIKE @Search", con))
+                    {
+                        countCommand.Parameters.AddWithValue("@Search", searchPattern);
+                        totalRecords = Convert.ToInt32(
+                            await countCommand.ExecuteScalarAsync(cancellationToken));
+                    }
+
+                    progress.Report(new DonorRefreshProgress(
+                        0, "Loading donor records (0 of " + totalRecords + ")..."));
 
                     string query = @"
                         SELECT
@@ -61,54 +123,205 @@ namespace Blood_Managment
 
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
-                        cmd.Parameters.AddWithValue("@Search", "%" + search + "%");
+                        cmd.Parameters.AddWithValue("@Search", searchPattern);
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (SqlDataReader reader =
+                            await cmd.ExecuteReaderAsync(cancellationToken))
                         {
-                            dgvDonors.Rows.Clear();
-
-                            while (reader.Read())
+                            while (await reader.ReadAsync(cancellationToken))
                             {
-                                string lastDonation = "N/A";
-
-                                if (reader["LastDonation"] != DBNull.Value)
+                                cancellationToken.ThrowIfCancellationRequested();
+                                donorRecords.Add(new object?[]
                                 {
-                                    lastDonation = Convert.ToDateTime(reader["LastDonation"])
-                                        .ToString("yyyy-MM-dd");
-                                }
+                                    reader["DonorID"],
+                                    reader["DonorName"],
+                                    reader["Age"],
+                                    reader["BloodType"],
+                                    reader["Phone"],
+                                    reader["LastDonation"]
+                                });
 
-                                dgvDonors.Rows.Add(
-                                    reader["DonorID"].ToString(),
-                                    reader["DonorName"].ToString(),
-                                    reader["Age"].ToString(),
-                                    reader["BloodType"].ToString(),
-                                    reader["Phone"].ToString(),
-                                    lastDonation
-                                );
+                                int percent = totalRecords == 0
+                                    ? 79
+                                    : (int)Math.Min(
+                                        79L,
+                                        (long)donorRecords.Count * 79 / totalRecords);
+                                progress.Report(new DonorRefreshProgress(
+                                    percent,
+                                    $"Loading donor records ({donorRecords.Count:N0} of {totalRecords:N0})..."));
                             }
                         }
                     }
                 }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                progress.Report(new DonorRefreshProgress(80, "Preparing donor records..."));
+                int uiThreadId = Environment.CurrentManagedThreadId;
+                List<object[]> donorRows = await Task.Run(
+                    () => FormatDonorRows(
+                        donorRecords,
+                        totalRecords,
+                        cancellationToken,
+                        progress,
+                        uiThreadId),
+                    cancellationToken);
+
+                cancellationToken.ThrowIfCancellationRequested();
+                if (IsDisposed || requestNumber != refreshRequestNumber)
+                {
+                    return;
+                }
+
+                List<object[]> previousRows = dgvDonors.Rows
+                    .Cast<DataGridViewRow>()
+                    .Where(row => !row.IsNewRow)
+                    .Select(row => row.Cells.Cast<DataGridViewCell>()
+                        .Select(cell => cell.Value ?? DBNull.Value)
+                        .ToArray())
+                    .ToList();
+
+                try
+                {
+                    dgvDonors.Rows.Clear();
+                    for (int index = 0; index < donorRows.Count; index++)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        dgvDonors.Rows.Add(donorRows[index]);
+
+                        if ((index + 1) % 100 == 0)
+                        {
+                            progress.Report(new DonorRefreshProgress(
+                                99,
+                                $"Displaying donors ({index + 1:N0} of {donorRows.Count:N0})..."));
+                            await Task.Yield();
+                        }
+                    }
+                }
+                catch
+                {
+                    dgvDonors.Rows.Clear();
+                    foreach (object[] previousRow in previousRows)
+                    {
+                        dgvDonors.Rows.Add(previousRow);
+                    }
+
+                    throw;
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                progressBarDonors.Value = 100;
+                lblDonorRefreshStatus.Text = $"Loaded {donorRows.Count:N0} donors.";
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                if (!IsDisposed && requestNumber == refreshRequestNumber)
+                {
+                    lblDonorRefreshStatus.Text = "Donor refresh cancelled.";
+                }
+            }
+            catch (SqlException ex) when (cancellationToken.IsCancellationRequested)
+            {
+                if (!IsDisposed && requestNumber == refreshRequestNumber)
+                {
+                    lblDonorRefreshStatus.Text = "Donor refresh cancelled.";
+                }
             }
             catch (SqlException ex)
             {
-                MessageBox.Show(
-                    "Database error: " + ex.Message,
-                    "Database Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                if (!IsDisposed && requestNumber == refreshRequestNumber)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Database error: " + ex.Message,
+                        "Database Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "An error occurred: " + ex.Message,
-                    "Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                if (!IsDisposed && requestNumber == refreshRequestNumber)
+                {
+                    MessageBox.Show(
+                        this,
+                        "An error occurred: " + ex.Message,
+                        "Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            }
+            finally
+            {
+                bool ownsRefresh;
+                lock (refreshSync)
+                {
+                    ownsRefresh = ReferenceEquals(activeRefreshCts, refreshCts);
+                    if (ownsRefresh)
+                    {
+                        activeRefreshCts = null;
+                    }
+                }
+
+                if (ownsRefresh && !IsDisposed)
+                {
+                    btnCancelRefresh.Enabled = false;
+                    btnCancelRefresh.Visible = false;
+                }
+
+                refreshCts.Dispose();
             }
         }
 
-        private void btnAddDonation_Click(object? sender, EventArgs e)
+        private static List<object[]> FormatDonorRows(
+            List<object?[]> donorRecords,
+            int totalRecords,
+            CancellationToken cancellationToken,
+            IProgress<DonorRefreshProgress> progress,
+            int uiThreadId)
+        {
+            int workerThreadId = Environment.CurrentManagedThreadId;
+            Debug.WriteLine(
+                $"Donor formatting: UI thread {uiThreadId}; worker thread {workerThreadId}.");
+            Debug.Assert(uiThreadId != workerThreadId);
+
+            List<object[]> donorRows = new(donorRecords.Count);
+            for (int index = 0; index < donorRecords.Count; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                object?[] donorRecord = donorRecords[index];
+                string lastDonation = donorRecord[5] is null or DBNull
+                    ? "N/A"
+                    : Convert.ToDateTime(donorRecord[5]).ToString("yyyy-MM-dd");
+
+                donorRows.Add(new object[]
+                {
+                    Convert.ToString(donorRecord[0]) ?? string.Empty,
+                    Convert.ToString(donorRecord[1]) ?? string.Empty,
+                    Convert.ToString(donorRecord[2]) ?? string.Empty,
+                    Convert.ToString(donorRecord[3]) ?? string.Empty,
+                    Convert.ToString(donorRecord[4]) ?? string.Empty,
+                    lastDonation
+                });
+
+                if ((index + 1) % 100 == 0 || index == donorRecords.Count - 1)
+                {
+                    int percent = totalRecords == 0
+                        ? 98
+                        : 80 + (int)Math.Min(
+                            18L,
+                            (long)(index + 1) * 18 / totalRecords);
+                    progress.Report(new DonorRefreshProgress(
+                        percent,
+                        $"Preparing donor records ({index + 1:N0} of {totalRecords:N0})..."));
+                }
+            }
+
+            return donorRows;
+        }
+
+        private sealed record DonorRefreshProgress(int Percent, string Status);
+
+        private async void btnAddDonation_Click(object? sender, EventArgs e)
         {
             using Form dialog = CreateDonorDialog();
 
@@ -125,11 +338,13 @@ namespace Blood_Managment
                 (ComboBox)dialog.Controls["bloodTypeComboBox"]!;
             TextBox phoneTextBox = (TextBox)dialog.Controls["phoneTextBox"]!;
 
+            btnAddDonation.Enabled = false;
+
             try
             {
                 using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    con.Open();
+                    await con.OpenAsync();
 
                     string query = @"
                         INSERT INTO Donors
@@ -145,7 +360,7 @@ namespace Blood_Managment
                         cmd.Parameters.AddWithValue("@BloodType", bloodTypeComboBox.Text);
                         cmd.Parameters.AddWithValue("@Phone", phoneTextBox.Text.Trim());
 
-                        cmd.ExecuteNonQuery();
+                        await cmd.ExecuteNonQueryAsync();
                     }
                 }
 
@@ -155,7 +370,7 @@ namespace Blood_Managment
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
-                RefreshDonors();
+                await RefreshDonorsAsync();
             }
             catch (SqlException ex)
             {
@@ -179,98 +394,104 @@ namespace Blood_Managment
             catch (Exception ex)
             {
                 MessageBox.Show(
+                    this,
                     "An error occurred: " + ex.Message,
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
-        }
-
-        private void btnRecordDonation_Click(object? sender, EventArgs e)
-        {
-            List<string> donorIds = new List<string>();
-
-            try
+            finally
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                if (!IsDisposed)
                 {
-                    con.Open();
-
-                    using (SqlCommand cmd = new SqlCommand(
-                        "SELECT DonorID FROM Donors", con))
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            donorIds.Add(reader["DonorID"].ToString()!);
-                        }
-                    }
+                    btnAddDonation.Enabled = true;
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Could not load donors: " + ex.Message,
-                    "Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return;
-            }
+        }
 
-            if (donorIds.Count == 0)
-            {
-                MessageBox.Show(
-                    "Register a donor before recording a donation.",
-                    "Donation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-                return;
-            }
-
-            using Form dialog = CreateDonationDialog(donorIds);
-
-            if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
-            {
-                return;
-            }
-
-            ComboBox donorIdComboBox =
-                (ComboBox)dialog.Controls["donorIdComboBox"]!;
-            TextBox unitsTextBox = (TextBox)dialog.Controls["unitsTextBox"]!;
-            DateTimePicker datePicker = (DateTimePicker)dialog.Controls["datePicker"]!;
-            ComboBox statusComboBox = (ComboBox)dialog.Controls["statusComboBox"]!;
-
-            if (!int.TryParse(unitsTextBox.Text, out int units) || units <= 0)
-            {
-                MessageBox.Show(
-                    "Units Donated must be a positive number.",
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
-            }
-
-            string donorId = donorIdComboBox.Text;
-            string status = statusComboBox.Text;
+        private async void btnRecordDonation_Click(object? sender, EventArgs e)
+        {
+            btnRecordDonation.Enabled = false;
 
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
-                {
-                    con.Open();
+                List<string> donorIds = new();
 
+                try
+                {
+                    using SqlConnection connection = DatabaseConnection.GetConnection();
+                    await connection.OpenAsync();
+
+                    using SqlCommand command = new("SELECT DonorID FROM Donors", connection);
+                    using SqlDataReader reader = await command.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        donorIds.Add(reader["DonorID"].ToString()!);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Could not load donors: " + ex.Message,
+                        "Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (donorIds.Count == 0)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Register a donor before recording a donation.",
+                        "Donation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
+                }
+
+                using Form dialog = await CreateDonationDialogAsync(donorIds);
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                ComboBox donorIdComboBox =
+                    (ComboBox)dialog.Controls["donorIdComboBox"]!;
+                TextBox unitsTextBox = (TextBox)dialog.Controls["unitsTextBox"]!;
+                DateTimePicker datePicker = (DateTimePicker)dialog.Controls["datePicker"]!;
+                ComboBox statusComboBox = (ComboBox)dialog.Controls["statusComboBox"]!;
+
+                if (!int.TryParse(unitsTextBox.Text, out int units) || units <= 0)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Units Donated must be a positive number.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                string donorId = donorIdComboBox.Text;
+                string status = statusComboBox.Text;
+
+                using (SqlConnection connection = DatabaseConnection.GetConnection())
+                {
+                    await connection.OpenAsync();
                     string bloodType;
 
-                    using (SqlCommand cmd = new SqlCommand(
-                        "SELECT BloodType FROM Donors WHERE DonorID = @DonorID", con))
+                    using (SqlCommand command = new(
+                        "SELECT BloodType FROM Donors WHERE DonorID = @DonorID", connection))
                     {
-                        cmd.Parameters.AddWithValue("@DonorID", donorId);
-
-                        object? result = cmd.ExecuteScalar();
+                        command.Parameters.AddWithValue("@DonorID", donorId);
+                        object? result = await command.ExecuteScalarAsync();
 
                         if (result == null || result == DBNull.Value)
                         {
                             MessageBox.Show(
+                                this,
                                 "Donor was not found.",
                                 "Error",
                                 MessageBoxButtons.OK,
@@ -281,62 +502,58 @@ namespace Blood_Managment
                         bloodType = result.ToString()!;
                     }
 
-                    using (SqlTransaction transaction = con.BeginTransaction())
+                    using SqlTransaction transaction =
+                        (SqlTransaction)await connection.BeginTransactionAsync();
+                    try
                     {
-                        try
+                        const string insertQuery = @"
+                            INSERT INTO Donations
+                            (DonorID, BloodType, UnitsDonated, DonationDate, DonationStatus)
+                            VALUES
+                            (@DonorID, @BloodType, @UnitsDonated, @DonationDate, @DonationStatus)";
+
+                        using (SqlCommand command =
+                            new(insertQuery, connection, transaction))
                         {
-                            string insertQuery = @"
-                                INSERT INTO Donations
-                                (DonorID, BloodType, UnitsDonated, DonationDate, DonationStatus)
-                                VALUES
-                                (@DonorID, @BloodType, @UnitsDonated, @DonationDate, @DonationStatus)";
-
-                            using (SqlCommand cmd =
-                                new SqlCommand(insertQuery, con, transaction))
-                            {
-                                cmd.Parameters.AddWithValue("@DonorID", donorId);
-                                cmd.Parameters.AddWithValue("@BloodType", bloodType);
-                                cmd.Parameters.AddWithValue("@UnitsDonated", units);
-                                cmd.Parameters.AddWithValue("@DonationDate", datePicker.Value.Date);
-                                cmd.Parameters.AddWithValue("@DonationStatus", status);
-
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            if (status == "Completed")
-                            {
-                                string updateQuery = @"
-                                    UPDATE Inventory
-                                    SET AvailableUnits = AvailableUnits + @Units
-                                    WHERE BloodType = @BloodType";
-
-                                using (SqlCommand cmd =
-                                    new SqlCommand(updateQuery, con, transaction))
-                                {
-                                    cmd.Parameters.AddWithValue("@Units", units);
-                                    cmd.Parameters.AddWithValue("@BloodType", bloodType);
-
-                                    int rowsAffected = cmd.ExecuteNonQuery();
-
-                                    if (rowsAffected == 0)
-                                    {
-                                        throw new Exception(
-                                            "The blood type was not found in Inventory.");
-                                    }
-                                }
-                            }
-
-                            transaction.Commit();
+                            command.Parameters.AddWithValue("@DonorID", donorId);
+                            command.Parameters.AddWithValue("@BloodType", bloodType);
+                            command.Parameters.AddWithValue("@UnitsDonated", units);
+                            command.Parameters.AddWithValue("@DonationDate", datePicker.Value.Date);
+                            command.Parameters.AddWithValue("@DonationStatus", status);
+                            await command.ExecuteNonQueryAsync();
                         }
-                        catch
+
+                        if (status == "Completed")
                         {
-                            transaction.Rollback();
-                            throw;
+                            const string updateQuery = @"
+                                UPDATE Inventory
+                                SET AvailableUnits = AvailableUnits + @Units
+                                WHERE BloodType = @BloodType";
+
+                            using SqlCommand command =
+                                new(updateQuery, connection, transaction);
+                            command.Parameters.AddWithValue("@Units", units);
+                            command.Parameters.AddWithValue("@BloodType", bloodType);
+                            int rowsAffected = await command.ExecuteNonQueryAsync();
+
+                            if (rowsAffected == 0)
+                            {
+                                throw new InvalidOperationException(
+                                    "The blood type was not found in Inventory.");
+                            }
                         }
+
+                        await transaction.CommitAsync();
+                    }
+                    catch
+                    {
+                        await transaction.RollbackAsync();
+                        throw;
                     }
                 }
 
                 MessageBox.Show(
+                    this,
                     status == "Completed"
                         ? "Donation completed and inventory updated."
                         : "Pending donation recorded.",
@@ -344,15 +561,23 @@ namespace Blood_Managment
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
-                RefreshDonors();
+                await RefreshDonorsAsync();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
+                    this,
                     "Could not record donation: " + ex.Message,
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    btnRecordDonation.Enabled = true;
+                }
             }
         }
 
@@ -413,7 +638,7 @@ namespace Blood_Managment
             return dialog;
         }
 
-        private Form CreateDonationDialog(List<string> donorIds)
+        private async Task<Form> CreateDonationDialogAsync(List<string> donorIds)
         {
             Form dialog = CreateDialog("Record Donation", 430, 390);
 
@@ -441,49 +666,51 @@ namespace Blood_Managment
                 "statusComboBox", 220, 185, new[] { "Pending", "Completed" });
 
             Button saveButton = CreateSaveButton("Save Donation", 220, 280);
+            int detailRequestNumber = 0;
 
-            void UpdateDonorDetails()
+            async Task UpdateDonorDetailsAsync()
             {
+                int requestNumber = ++detailRequestNumber;
+                string donorId = donorIdComboBox.Text;
+
                 try
                 {
-                    using (SqlConnection con = DatabaseConnection.GetConnection())
+                    using SqlConnection connection = DatabaseConnection.GetConnection();
+                    await connection.OpenAsync();
+
+                    const string query = @"
+                        SELECT DonorName, BloodType
+                        FROM Donors
+                        WHERE DonorID = @DonorID";
+
+                    using SqlCommand command = new(query, connection);
+                    command.Parameters.AddWithValue("@DonorID", donorId);
+
+                    using SqlDataReader reader = await command.ExecuteReaderAsync();
+                    if (await reader.ReadAsync() &&
+                        !dialog.IsDisposed &&
+                        requestNumber == detailRequestNumber)
                     {
-                        con.Open();
-
-                        string query = @"
-                            SELECT DonorName, BloodType
-                            FROM Donors
-                            WHERE DonorID = @DonorID";
-
-                        using (SqlCommand cmd = new SqlCommand(query, con))
-                        {
-                            cmd.Parameters.AddWithValue("@DonorID", donorIdComboBox.Text);
-
-                            using (SqlDataReader reader = cmd.ExecuteReader())
-                            {
-                                if (reader.Read())
-                                {
-                                    donorNameTextBox.Text =
-                                        reader["DonorName"].ToString();
-
-                                    bloodTypeTextBox.Text =
-                                        reader["BloodType"].ToString();
-                                }
-                            }
-                        }
+                        donorNameTextBox.Text = reader["DonorName"].ToString();
+                        bloodTypeTextBox.Text = reader["BloodType"].ToString();
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(
-                        "Could not load donor details: " + ex.Message,
-                        "Error",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
+                    if (!dialog.IsDisposed && requestNumber == detailRequestNumber)
+                    {
+                        MessageBox.Show(
+                            dialog,
+                            "Could not load donor details: " + ex.Message,
+                            "Error",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
+                    }
                 }
             }
 
-            donorIdComboBox.SelectedIndexChanged += (_, _) => UpdateDonorDetails();
+            donorIdComboBox.SelectedIndexChanged += async (_, _) =>
+                await UpdateDonorDetailsAsync();
 
             dialog.Controls.AddRange(new Control[]
             {
@@ -511,7 +738,7 @@ namespace Blood_Managment
                 }
             };
 
-            UpdateDonorDetails();
+            await UpdateDonorDetailsAsync();
 
             return dialog;
         }
@@ -583,5 +810,10 @@ namespace Blood_Managment
             Cursor = Cursors.Hand,
             DialogResult = DialogResult.OK
         };
+
+        private void DonorsControl_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

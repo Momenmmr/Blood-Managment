@@ -78,6 +78,7 @@ namespace Blood_Managment
             pnlRegistration.Name = "pnlRegistration";
             pnlRegistration.Size = new Size(760, 760);
             pnlRegistration.TabIndex = 1;
+            pnlRegistration.Paint += pnlRegistration_Paint;
             // 
             // pnlRegistrationContent
             // 

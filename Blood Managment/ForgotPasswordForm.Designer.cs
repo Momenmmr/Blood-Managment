@@ -67,6 +67,7 @@ namespace Blood_Managment
             pnlReset.Name = "pnlReset";
             pnlReset.Size = new Size(760, 680);
             pnlReset.TabIndex = 1;
+            pnlReset.Paint += pnlReset_Paint;
             // 
             // pnlResetContent
             // 

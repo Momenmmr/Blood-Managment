@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
 
@@ -7,36 +9,42 @@ namespace Blood_Managment
 {
     public partial class DashboardControl : UserControl
     {
+        private readonly SemaphoreSlim refreshSemaphore = new(1, 1);
+
         public DashboardControl()
         {
             InitializeComponent();
-            Load += DashboardControl_Load;
         }
 
-        private void DashboardControl_Load(object? sender, EventArgs e)
+        public void UpdateLowStockAlertCount(int count)
         {
-            RefreshDashboard();
+            if (!IsDisposed)
+            {
+                lblLowStock.Text = count.ToString();
+            }
         }
 
-        public void RefreshDashboard()
+        public async Task RefreshDashboardAsync()
         {
+            await refreshSemaphore.WaitAsync();
+
             try
             {
                 using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    con.Open();
+                    await con.OpenAsync();
 
                     using (SqlCommand cmd = new SqlCommand(
                         "SELECT COUNT(*) FROM Donors", con))
                     {
                         lblTotalDonors.Text =
-                            cmd.ExecuteScalar()?.ToString() ?? "0";
+                            (await cmd.ExecuteScalarAsync())?.ToString() ?? "0";
                     }
 
                     using (SqlCommand cmd = new SqlCommand(
                         "SELECT SUM(AvailableUnits) FROM Inventory", con))
                     {
-                        object? result = cmd.ExecuteScalar();
+                        object? result = await cmd.ExecuteScalarAsync();
                         lblTotalUnits.Text =
                             result == DBNull.Value ? "0" : result?.ToString() ?? "0";
                     }
@@ -45,14 +53,14 @@ namespace Blood_Managment
                         "SELECT COUNT(*) FROM BloodRequests", con))
                     {
                         lblRequests.Text =
-                            cmd.ExecuteScalar()?.ToString() ?? "0";
+                            (await cmd.ExecuteScalarAsync())?.ToString() ?? "0";
                     }
 
                     using (SqlCommand cmd = new SqlCommand(
                         "SELECT COUNT(*) FROM Inventory WHERE AvailableUnits < 10", con))
                     {
                         lblLowStock.Text =
-                            cmd.ExecuteScalar()?.ToString() ?? "0";
+                            (await cmd.ExecuteScalarAsync())?.ToString() ?? "0";
                     }
 
                     DataTable dt = new DataTable();
@@ -64,10 +72,23 @@ namespace Blood_Managment
                           WHERE Priority = @Priority", con))
                     {
                         cmd.Parameters.AddWithValue("@Priority", "Urgent");
+                        dt.Columns.Add("PatientName", typeof(string));
+                        dt.Columns.Add("Hospital", typeof(string));
+                        dt.Columns.Add("BloodType", typeof(string));
+                        dt.Columns.Add("UnitsRequired", typeof(int));
+                        dt.Columns.Add("Status", typeof(string));
 
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                         {
-                            dt.Load(reader);
+                            while (await reader.ReadAsync())
+                            {
+                                dt.Rows.Add(
+                                    reader["PatientName"],
+                                    reader["Hospital"],
+                                    reader["BloodType"],
+                                    reader["UnitsRequired"],
+                                    reader["Status"]);
+                            }
                         }
                     }
 
@@ -80,6 +101,7 @@ namespace Blood_Managment
             catch (SqlException ex)
             {
                 MessageBox.Show(
+                    this,
                     "Database error: " + ex.Message,
                     "Database Error",
                     MessageBoxButtons.OK,
@@ -88,16 +110,26 @@ namespace Blood_Managment
             catch (Exception ex)
             {
                 MessageBox.Show(
+                    this,
                     "An error occurred: " + ex.Message,
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+            finally
+            {
+                refreshSemaphore.Release();
             }
         }
 
         private void dgvPriorityRequests_CellContentClick(
             object sender, DataGridViewCellEventArgs e)
         {
+        }
+
+        private void DashboardControl_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

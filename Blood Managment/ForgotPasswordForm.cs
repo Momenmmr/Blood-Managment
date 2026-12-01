@@ -16,7 +16,7 @@ namespace Blood_Managment
             CenterResetContent();
         }
 
-        private void btnResetPassword_Click(object? sender, EventArgs e)
+        private async void btnResetPassword_Click(object? sender, EventArgs e)
         {
             errorProvider.Clear();
             string email = txtEmail.Text.Trim();
@@ -35,18 +35,20 @@ namespace Blood_Managment
                 return;
             }
 
+            btnResetPassword.Enabled = false;
+
             try
             {
                 using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    con.Open();
+                    await con.OpenAsync();
 
                     using (SqlCommand cmd = new SqlCommand(
                         "SELECT COUNT(*) FROM Users WHERE Email = @Email", con))
                     {
                         cmd.Parameters.AddWithValue("@Email", email);
 
-                        int emailExists = Convert.ToInt32(cmd.ExecuteScalar());
+                        int emailExists = Convert.ToInt32(await cmd.ExecuteScalarAsync());
 
                         if (emailExists == 0)
                         {
@@ -145,7 +147,7 @@ namespace Blood_Managment
                             updateCmd.Parameters.AddWithValue("@Password", txtNew.Text);
                             updateCmd.Parameters.AddWithValue("@Email", email);
 
-                            updateCmd.ExecuteNonQuery();
+                            await updateCmd.ExecuteNonQueryAsync();
                         }
                     }
                 }
@@ -176,6 +178,13 @@ namespace Blood_Managment
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    btnResetPassword.Enabled = true;
+                }
             }
         }
 
@@ -217,6 +226,11 @@ namespace Blood_Managment
 
         private void ForgotPasswordForm_Load(object sender, EventArgs e)
         {
+        }
+
+        private void pnlReset_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

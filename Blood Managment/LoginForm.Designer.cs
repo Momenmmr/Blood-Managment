@@ -95,6 +95,7 @@ namespace Blood_Managment
             pnlLogin.Name = "pnlLogin";
             pnlLogin.Size = new Size(760, 680);
             pnlLogin.TabIndex = 1;
+            pnlLogin.Paint += pnlLogin_Paint;
             // 
             // pnlLoginContent
             // 

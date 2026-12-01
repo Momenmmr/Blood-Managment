@@ -18,7 +18,7 @@ namespace Blood_Managment
             CenterLoginContent();
         }
 
-        private void btnLogin_Click(object? sender, EventArgs e)
+        private async void btnLogin_Click(object? sender, EventArgs e)
         {
             errorProvider.Clear();
 
@@ -55,11 +55,13 @@ namespace Blood_Managment
                 return;
             }
 
+            btnLogin.Enabled = false;
+
             try
             {
                 using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    con.Open();
+                    await con.OpenAsync();
 
                     string query = "SELECT COUNT(*) FROM Users WHERE (Username = @Username OR Email = @Username) AND Password = @Password";
 
@@ -68,7 +70,7 @@ namespace Blood_Managment
                         cmd.Parameters.AddWithValue("@Username", txtUsername.Text.Trim());
                         cmd.Parameters.AddWithValue("@Password", txtPassword.Text);
 
-                        int userCount = Convert.ToInt32(cmd.ExecuteScalar());
+                        int userCount = Convert.ToInt32(await cmd.ExecuteScalarAsync());
 
                         if (userCount == 0)
                         {
@@ -87,7 +89,6 @@ namespace Blood_Managment
                 }
 
                 isOpeningMainForm = true;
-                btnLogin.Enabled = false;
 
                 MainForm mainForm = new();
                 MainFormReady?.Invoke(this, new MainFormReadyEventArgs(mainForm));
@@ -104,7 +105,6 @@ namespace Blood_Managment
             catch (Exception ex)
             {
                 isOpeningMainForm = false;
-                btnLogin.Enabled = true;
 
                 MessageBox.Show(
                     this,
@@ -112,6 +112,13 @@ namespace Blood_Managment
                     "Sign In",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!isOpeningMainForm && !IsDisposed)
+                {
+                    btnLogin.Enabled = true;
+                }
             }
         }
 
@@ -146,6 +153,11 @@ namespace Blood_Managment
 
         private void LoginForm_Load(object sender, EventArgs e)
         {
+        }
+
+        private void pnlLogin_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 

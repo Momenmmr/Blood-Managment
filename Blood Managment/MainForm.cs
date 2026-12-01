@@ -35,33 +35,36 @@ namespace Blood_Managment
             button4.Click += btnDonors_Click;
             button3.Click += btnInventory_Click;
             button2.Click += btnRequests_Click;
+            inventoryControl.LowStockCountChanged += InventoryControl_LowStockCountChanged;
+            inventoryControl.LowStockMonitorError += InventoryControl_LowStockMonitorError;
+            Shown += MainForm_Shown;
+            FormClosing += MainForm_FormClosing;
 
-            dashboardControl.RefreshDashboard();
             ShowPage(dashboardControl);
         }
 
-        private void btnDashboard_Click(object? sender, EventArgs e)
+        private async void btnDashboard_Click(object? sender, EventArgs e)
         {
-            dashboardControl.RefreshDashboard();
             ShowPage(dashboardControl);
+            await dashboardControl.RefreshDashboardAsync();
         }
 
-        private void btnDonors_Click(object? sender, EventArgs e)
+        private async void btnDonors_Click(object? sender, EventArgs e)
         {
-            donorsControl.RefreshDonors();
             ShowPage(donorsControl);
+            await donorsControl.RefreshDonorsAsync();
         }
 
-        private void btnInventory_Click(object? sender, EventArgs e)
+        private async void btnInventory_Click(object? sender, EventArgs e)
         {
-            inventoryControl.RefreshInventory();
             ShowPage(inventoryControl);
+            await inventoryControl.RefreshInventoryAsync();
         }
 
-        private void btnRequests_Click(object? sender, EventArgs e)
+        private async void btnRequests_Click(object? sender, EventArgs e)
         {
-            requestsControl.RefreshRequests();
             ShowPage(requestsControl);
+            await requestsControl.RefreshRequestsAsync();
         }
 
         private void ShowPage(UserControl page)
@@ -74,8 +77,37 @@ namespace Blood_Managment
             page.Visible = true;
         }
 
-        private void MainForm_Load(object sender, EventArgs e)
+        private async void MainForm_Load(object sender, EventArgs e)
         {
+            await dashboardControl.RefreshDashboardAsync();
+        }
+
+        private void MainForm_Shown(object? sender, EventArgs e)
+        {
+            inventoryControl.StartLowStockMonitor();
+        }
+
+        private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            inventoryControl.StopLowStockMonitor();
+        }
+
+        private void InventoryControl_LowStockCountChanged(
+            object? sender, InventoryControl.LowStockCountChangedEventArgs e)
+        {
+            dashboardControl.UpdateLowStockAlertCount(e.Count);
+        }
+
+        private void InventoryControl_LowStockMonitorError(
+            object? sender, InventoryControl.LowStockMonitorErrorEventArgs e)
+        {
+            MessageBox.Show(
+                this,
+                "The low-stock monitor could not check inventory. It will retry automatically.\n\n" +
+                e.Exception.Message,
+                "Inventory Monitor Error",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
 
         private void pnlContent_Paint(object sender, PaintEventArgs e)

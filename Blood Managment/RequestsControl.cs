@@ -1,7 +1,9 @@
 
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
 
@@ -9,6 +11,8 @@ namespace Blood_Managment
 {
     public partial class RequestsControl : UserControl
     {
+        private int refreshRequestNumber;
+
         public RequestsControl()
         {
             InitializeComponent();
@@ -17,117 +21,148 @@ namespace Blood_Managment
             cmbBloodType.SelectedIndexChanged += FiltersChanged;
             cmbStatus.SelectedIndexChanged += FiltersChanged;
             btnNewRequest.Click += btnNewRequest_Click;
-
-            RefreshRequests();
         }
 
-        private void FiltersChanged(object? sender, EventArgs e)
+        private async void FiltersChanged(object? sender, EventArgs e)
         {
-            RefreshRequests();
+            await RefreshRequestsAsync();
         }
 
-        public void RefreshRequests()
+        public async Task RefreshRequestsAsync()
         {
+            int requestNumber = ++refreshRequestNumber;
+
             try
             {
-                using (SqlConnection con = DatabaseConnection.GetConnection())
+                List<object[]> requestRows = new();
+                string search = txtSearchRequests.Text.Trim();
+                string bloodType = cmbBloodType.SelectedItem?.ToString() ?? "All";
+                string status = cmbStatus.SelectedItem?.ToString() ?? "All";
+
+                using SqlConnection con = DatabaseConnection.GetConnection();
+                await con.OpenAsync();
+
+                (string total, string pending, string approved, string urgent) =
+                    await RefreshSummaryCardsAsync(con);
+
+                string query = @"
+                    SELECT RequestID, PatientName, Hospital, BloodType,
+                           UnitsRequired, RequestDate, Priority, Status
+                    FROM BloodRequests
+                    WHERE
+                        (@Search = ''
+                        OR CAST(RequestID AS NVARCHAR(20)) LIKE @SearchPattern
+                        OR PatientName LIKE @SearchPattern
+                        OR Hospital LIKE @SearchPattern)
+                        AND (@BloodType = 'All' OR BloodType = @BloodType)
+                        AND (@Status = 'All' OR Status = @Status)";
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    con.Open();
+                    cmd.Parameters.AddWithValue("@Search", search);
+                    cmd.Parameters.AddWithValue("@SearchPattern", "%" + search + "%");
+                    cmd.Parameters.AddWithValue("@BloodType", bloodType);
+                    cmd.Parameters.AddWithValue("@Status", status);
 
-                    RefreshSummaryCards(con);
-
-                    string search = txtSearchRequests.Text.Trim();
-                    string bloodType = cmbBloodType.SelectedItem?.ToString() ?? "All";
-                    string status = cmbStatus.SelectedItem?.ToString() ?? "All";
-
-                    string query = @"
-                        SELECT RequestID, PatientName, Hospital, BloodType,
-                               UnitsRequired, RequestDate, Priority, Status
-                        FROM BloodRequests
-                        WHERE
-                            (@Search = ''
-                            OR CAST(RequestID AS NVARCHAR(20)) LIKE @SearchPattern
-                            OR PatientName LIKE @SearchPattern
-                            OR Hospital LIKE @SearchPattern)
-                            AND (@BloodType = 'All' OR BloodType = @BloodType)
-                            AND (@Status = 'All' OR Status = @Status)";
-
-                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
-                        cmd.Parameters.AddWithValue("@Search", search);
-                        cmd.Parameters.AddWithValue("@SearchPattern", "%" + search + "%");
-                        cmd.Parameters.AddWithValue("@BloodType", bloodType);
-                        cmd.Parameters.AddWithValue("@Status", status);
-
-                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        while (await reader.ReadAsync())
                         {
-                            dgvRequests.Rows.Clear();
-
-                            while (reader.Read())
+                            requestRows.Add(new object[]
                             {
-                                dgvRequests.Rows.Add(
-                                    reader["RequestID"],
-                                    reader["PatientName"],
-                                    reader["Hospital"],
-                                    reader["BloodType"],
-                                    reader["UnitsRequired"],
-                                    Convert.ToDateTime(reader["RequestDate"]).ToString("yyyy-MM-dd"),
-                                    reader["Priority"],
-                                    reader["Status"]);
-                            }
+                                reader["RequestID"],
+                                reader["PatientName"],
+                                reader["Hospital"],
+                                reader["BloodType"],
+                                reader["UnitsRequired"],
+                                Convert.ToDateTime(reader["RequestDate"]).ToString("yyyy-MM-dd"),
+                                reader["Priority"],
+                                reader["Status"]
+                            });
                         }
                     }
+                }
+
+                if (IsDisposed || requestNumber != refreshRequestNumber)
+                {
+                    return;
+                }
+
+                lblTotalRequestsValue.Text = total;
+                lblPendingRequestsValue.Text = pending;
+                lblApprovedRequestsValue.Text = approved;
+                lblUrgentRequestsValue.Text = urgent;
+
+                dgvRequests.Rows.Clear();
+                foreach (object[] requestRow in requestRows)
+                {
+                    dgvRequests.Rows.Add(requestRow);
                 }
             }
             catch (SqlException ex)
             {
-                MessageBox.Show(
-                    "Database error: " + ex.Message,
-                    "Requests Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                if (!IsDisposed && requestNumber == refreshRequestNumber)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Database error: " + ex.Message,
+                        "Requests Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "An error occurred: " + ex.Message,
-                    "Requests Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                if (!IsDisposed && requestNumber == refreshRequestNumber)
+                {
+                    MessageBox.Show(
+                        this,
+                        "An error occurred: " + ex.Message,
+                        "Requests Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
             }
         }
 
-        private void RefreshSummaryCards(SqlConnection con)
+        private static async Task<(string Total, string Pending, string Approved, string Urgent)>
+            RefreshSummaryCardsAsync(SqlConnection con)
         {
+            string total;
             using (SqlCommand cmd = new SqlCommand(
                 "SELECT COUNT(*) FROM BloodRequests", con))
             {
-                lblTotalRequestsValue.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
+                total = (await cmd.ExecuteScalarAsync())?.ToString() ?? "0";
             }
 
+            string pending;
             using (SqlCommand cmd = new SqlCommand(
                 "SELECT COUNT(*) FROM BloodRequests WHERE Status = @Status", con))
             {
                 cmd.Parameters.AddWithValue("@Status", "Pending");
-                lblPendingRequestsValue.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
+                pending = (await cmd.ExecuteScalarAsync())?.ToString() ?? "0";
             }
 
+            string approved;
             using (SqlCommand cmd = new SqlCommand(
                 "SELECT COUNT(*) FROM BloodRequests WHERE Status = @Status", con))
             {
                 cmd.Parameters.AddWithValue("@Status", "Approved");
-                lblApprovedRequestsValue.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
+                approved = (await cmd.ExecuteScalarAsync())?.ToString() ?? "0";
             }
 
+            string urgent;
             using (SqlCommand cmd = new SqlCommand(
                 "SELECT COUNT(*) FROM BloodRequests WHERE Priority = @Priority", con))
             {
                 cmd.Parameters.AddWithValue("@Priority", "Urgent");
-                lblUrgentRequestsValue.Text = cmd.ExecuteScalar()?.ToString() ?? "0";
+                urgent = (await cmd.ExecuteScalarAsync())?.ToString() ?? "0";
             }
+
+            return (total, pending, approved, urgent);
         }
 
-        private void btnNewRequest_Click(object? sender, EventArgs e)
+        private async void btnNewRequest_Click(object? sender, EventArgs e)
         {
             using Form dialog = CreateNewRequestDialog();
 
@@ -143,11 +178,13 @@ namespace Blood_Managment
             ComboBox priorityComboBox = (ComboBox)dialog.Controls["priorityComboBox"]!;
             ComboBox statusComboBox = (ComboBox)dialog.Controls["statusComboBox"]!;
 
+            btnNewRequest.Enabled = false;
+
             try
             {
                 using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    con.Open();
+                    await con.OpenAsync();
 
                     string query = @"
                         INSERT INTO BloodRequests
@@ -165,7 +202,7 @@ namespace Blood_Managment
                         cmd.Parameters.AddWithValue("@Priority", priorityComboBox.Text);
                         cmd.Parameters.AddWithValue("@Status", statusComboBox.Text);
 
-                        cmd.ExecuteNonQuery();
+                        await cmd.ExecuteNonQueryAsync();
                     }
                 }
 
@@ -175,7 +212,7 @@ namespace Blood_Managment
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
-                RefreshRequests();
+                await RefreshRequestsAsync();
             }
             catch (SqlException ex)
             {
@@ -188,10 +225,18 @@ namespace Blood_Managment
             catch (Exception ex)
             {
                 MessageBox.Show(
+                    this,
                     "An error occurred: " + ex.Message,
                     "Request Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    btnNewRequest.Enabled = true;
+                }
             }
         }
 
@@ -339,6 +384,7 @@ namespace Blood_Managment
 
         private void RequestsControl_Load(object sender, EventArgs e)
         {
+
         }
     }
 }

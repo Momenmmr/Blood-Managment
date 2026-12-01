@@ -18,7 +18,7 @@ namespace Blood_Managment
             CenterRegistrationContent();
         }
 
-        private void btnRegister_Click(object? sender, EventArgs e)
+        private async void btnRegister_Click(object? sender, EventArgs e)
         {
             errorProvider.Clear();
 
@@ -70,11 +70,13 @@ namespace Blood_Managment
                 return;
             }
 
+            btnRegister.Enabled = false;
+
             try
             {
                 using (SqlConnection con = DatabaseConnection.GetConnection())
                 {
-                    con.Open();
+                    await con.OpenAsync();
 
                     string checkQuery = "SELECT COUNT(*) FROM Users WHERE Username = @Username OR Email = @Email";
 
@@ -83,7 +85,7 @@ namespace Blood_Managment
                         checkCmd.Parameters.AddWithValue("@Username", txtUsername.Text);
                         checkCmd.Parameters.AddWithValue("@Email", txtEmail.Text);
 
-                        int existingUser = Convert.ToInt32(checkCmd.ExecuteScalar());
+                        int existingUser = Convert.ToInt32(await checkCmd.ExecuteScalarAsync());
 
                         if (existingUser > 0)
                         {
@@ -106,7 +108,7 @@ namespace Blood_Managment
                         cmd.Parameters.AddWithValue("@Email", txtEmail.Text);
                         cmd.Parameters.AddWithValue("@Password", txtPassword.Text);
 
-                        cmd.ExecuteNonQuery();
+                        await cmd.ExecuteNonQueryAsync();
                     }
                 }
 
@@ -136,6 +138,13 @@ namespace Blood_Managment
                     "Registration Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    btnRegister.Enabled = true;
+                }
             }
         }
 
@@ -199,6 +208,11 @@ namespace Blood_Managment
 
         private void RegisterForm_Load(object sender, EventArgs e)
         {
+        }
+
+        private void pnlRegistration_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }
