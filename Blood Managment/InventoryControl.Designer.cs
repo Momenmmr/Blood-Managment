@@ -29,7 +29,6 @@ namespace Blood_Managment
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             lblInventoryTitle = new Label();
-            lblInventorySubtitle = new Label();
             pnlTotalUnits = new Panel();
             lblTotalUnitsValue = new Label();
             lblTotalUnitsTitle = new Label();
@@ -72,17 +71,6 @@ namespace Blood_Managment
             lblInventoryTitle.Size = new Size(305, 50);
             lblInventoryTitle.TabIndex = 0;
             lblInventoryTitle.Text = "Blood Inventory";
-            // 
-            // lblInventorySubtitle
-            // 
-            lblInventorySubtitle.AutoSize = true;
-            lblInventorySubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblInventorySubtitle.ForeColor = Color.FromArgb(119, 119, 119);
-            lblInventorySubtitle.Location = new Point(30, 72);
-            lblInventorySubtitle.Name = "lblInventorySubtitle";
-            lblInventorySubtitle.Size = new Size(280, 23);
-            lblInventorySubtitle.TabIndex = 1;
-            lblInventorySubtitle.Text = "Monitor blood units and availability";
             // 
             // pnlTotalUnits
             // 
@@ -381,10 +369,10 @@ namespace Blood_Managment
             Controls.Add(pnlReservedUnits);
             Controls.Add(pnlAvailableUnits);
             Controls.Add(pnlTotalUnits);
-            Controls.Add(lblInventorySubtitle);
             Controls.Add(lblInventoryTitle);
             Name = "InventoryControl";
             Size = new Size(1020, 606);
+            Load += InventoryControl_Load;
             pnlTotalUnits.ResumeLayout(false);
             pnlTotalUnits.PerformLayout();
             pnlAvailableUnits.ResumeLayout(false);
@@ -401,7 +389,6 @@ namespace Blood_Managment
         #endregion
 
         private Label lblInventoryTitle;
-        private Label lblInventorySubtitle;
         private Panel pnlTotalUnits;
         private Label lblTotalUnitsValue;
         private Label lblTotalUnitsTitle;

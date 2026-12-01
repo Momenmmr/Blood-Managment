@@ -320,6 +320,7 @@ namespace Blood_Managment
             Name = "RegisterForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Blood Bank Management System - Create Account";
+            Load += RegisterForm_Load;
             pnlBranding.ResumeLayout(false);
             pnlRegistration.ResumeLayout(false);
             pnlRegistrationContent.ResumeLayout(false);

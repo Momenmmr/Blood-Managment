@@ -17,11 +17,10 @@ namespace Blood_Managment
 
         private void InitializeComponent()
         {
-            DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
-            DataGridViewCellStyle rowStyle = new DataGridViewCellStyle();
-            DataGridViewCellStyle alternatingRowStyle = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             lblRequestsTitle = new Label();
-            lblRequestsSubtitle = new Label();
             pnlTotalRequests = new Panel();
             lblTotalRequestsValue = new Label();
             lblTotalRequestsTitle = new Label();
@@ -66,18 +65,9 @@ namespace Blood_Managment
             lblRequestsTitle.ForeColor = Color.FromArgb(37, 37, 37);
             lblRequestsTitle.Location = new Point(30, 30);
             lblRequestsTitle.Name = "lblRequestsTitle";
+            lblRequestsTitle.Size = new Size(290, 50);
             lblRequestsTitle.TabIndex = 0;
             lblRequestsTitle.Text = "Blood Requests";
-            // 
-            // lblRequestsSubtitle
-            // 
-            lblRequestsSubtitle.AutoSize = true;
-            lblRequestsSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblRequestsSubtitle.ForeColor = Color.FromArgb(119, 119, 119);
-            lblRequestsSubtitle.Location = new Point(30, 72);
-            lblRequestsSubtitle.Name = "lblRequestsSubtitle";
-            lblRequestsSubtitle.TabIndex = 1;
-            lblRequestsSubtitle.Text = "Manage and track blood requests";
             // 
             // pnlTotalRequests
             // 
@@ -98,6 +88,7 @@ namespace Blood_Managment
             lblTotalRequestsValue.ForeColor = Color.FromArgb(37, 37, 37);
             lblTotalRequestsValue.Location = new Point(20, 30);
             lblTotalRequestsValue.Name = "lblTotalRequestsValue";
+            lblTotalRequestsValue.Size = new Size(46, 54);
             lblTotalRequestsValue.TabIndex = 1;
             lblTotalRequestsValue.Text = "0";
             // 
@@ -108,6 +99,7 @@ namespace Blood_Managment
             lblTotalRequestsTitle.ForeColor = Color.FromArgb(85, 85, 85);
             lblTotalRequestsTitle.Location = new Point(24, 10);
             lblTotalRequestsTitle.Name = "lblTotalRequestsTitle";
+            lblTotalRequestsTitle.Size = new Size(119, 23);
             lblTotalRequestsTitle.TabIndex = 0;
             lblTotalRequestsTitle.Text = "Total Requests";
             // 
@@ -115,6 +107,8 @@ namespace Blood_Managment
             // 
             pnlTotalRequestsAccent.BackColor = Color.FromArgb(165, 42, 50);
             pnlTotalRequestsAccent.Dock = DockStyle.Left;
+            pnlTotalRequestsAccent.Location = new Point(0, 0);
+            pnlTotalRequestsAccent.Name = "pnlTotalRequestsAccent";
             pnlTotalRequestsAccent.Size = new Size(5, 83);
             pnlTotalRequestsAccent.TabIndex = 2;
             // 
@@ -137,6 +131,7 @@ namespace Blood_Managment
             lblPendingRequestsValue.ForeColor = Color.FromArgb(37, 37, 37);
             lblPendingRequestsValue.Location = new Point(20, 30);
             lblPendingRequestsValue.Name = "lblPendingRequestsValue";
+            lblPendingRequestsValue.Size = new Size(46, 54);
             lblPendingRequestsValue.TabIndex = 1;
             lblPendingRequestsValue.Text = "0";
             // 
@@ -147,6 +142,7 @@ namespace Blood_Managment
             lblPendingRequestsTitle.ForeColor = Color.FromArgb(85, 85, 85);
             lblPendingRequestsTitle.Location = new Point(24, 10);
             lblPendingRequestsTitle.Name = "lblPendingRequestsTitle";
+            lblPendingRequestsTitle.Size = new Size(145, 23);
             lblPendingRequestsTitle.TabIndex = 0;
             lblPendingRequestsTitle.Text = "Pending Requests";
             // 
@@ -154,6 +150,8 @@ namespace Blood_Managment
             // 
             pnlPendingRequestsAccent.BackColor = Color.FromArgb(165, 42, 50);
             pnlPendingRequestsAccent.Dock = DockStyle.Left;
+            pnlPendingRequestsAccent.Location = new Point(0, 0);
+            pnlPendingRequestsAccent.Name = "pnlPendingRequestsAccent";
             pnlPendingRequestsAccent.Size = new Size(5, 83);
             pnlPendingRequestsAccent.TabIndex = 2;
             // 
@@ -176,6 +174,7 @@ namespace Blood_Managment
             lblApprovedRequestsValue.ForeColor = Color.FromArgb(37, 37, 37);
             lblApprovedRequestsValue.Location = new Point(20, 30);
             lblApprovedRequestsValue.Name = "lblApprovedRequestsValue";
+            lblApprovedRequestsValue.Size = new Size(46, 54);
             lblApprovedRequestsValue.TabIndex = 1;
             lblApprovedRequestsValue.Text = "0";
             // 
@@ -186,6 +185,7 @@ namespace Blood_Managment
             lblApprovedRequestsTitle.ForeColor = Color.FromArgb(85, 85, 85);
             lblApprovedRequestsTitle.Location = new Point(24, 10);
             lblApprovedRequestsTitle.Name = "lblApprovedRequestsTitle";
+            lblApprovedRequestsTitle.Size = new Size(157, 23);
             lblApprovedRequestsTitle.TabIndex = 0;
             lblApprovedRequestsTitle.Text = "Approved Requests";
             // 
@@ -193,6 +193,8 @@ namespace Blood_Managment
             // 
             pnlApprovedRequestsAccent.BackColor = Color.FromArgb(165, 42, 50);
             pnlApprovedRequestsAccent.Dock = DockStyle.Left;
+            pnlApprovedRequestsAccent.Location = new Point(0, 0);
+            pnlApprovedRequestsAccent.Name = "pnlApprovedRequestsAccent";
             pnlApprovedRequestsAccent.Size = new Size(5, 83);
             pnlApprovedRequestsAccent.TabIndex = 2;
             // 
@@ -215,6 +217,7 @@ namespace Blood_Managment
             lblUrgentRequestsValue.ForeColor = Color.FromArgb(37, 37, 37);
             lblUrgentRequestsValue.Location = new Point(20, 30);
             lblUrgentRequestsValue.Name = "lblUrgentRequestsValue";
+            lblUrgentRequestsValue.Size = new Size(46, 54);
             lblUrgentRequestsValue.TabIndex = 1;
             lblUrgentRequestsValue.Text = "0";
             // 
@@ -225,6 +228,7 @@ namespace Blood_Managment
             lblUrgentRequestsTitle.ForeColor = Color.FromArgb(85, 85, 85);
             lblUrgentRequestsTitle.Location = new Point(24, 10);
             lblUrgentRequestsTitle.Name = "lblUrgentRequestsTitle";
+            lblUrgentRequestsTitle.Size = new Size(136, 23);
             lblUrgentRequestsTitle.TabIndex = 0;
             lblUrgentRequestsTitle.Text = "Urgent Requests";
             // 
@@ -232,6 +236,8 @@ namespace Blood_Managment
             // 
             pnlUrgentRequestsAccent.BackColor = Color.FromArgb(165, 42, 50);
             pnlUrgentRequestsAccent.Dock = DockStyle.Left;
+            pnlUrgentRequestsAccent.Location = new Point(0, 0);
+            pnlUrgentRequestsAccent.Name = "pnlUrgentRequestsAccent";
             pnlUrgentRequestsAccent.Size = new Size(5, 83);
             pnlUrgentRequestsAccent.TabIndex = 2;
             // 
@@ -242,12 +248,12 @@ namespace Blood_Managment
             lblRequestOverview.ForeColor = Color.FromArgb(37, 37, 37);
             lblRequestOverview.Location = new Point(30, 220);
             lblRequestOverview.Name = "lblRequestOverview";
+            lblRequestOverview.Size = new Size(267, 30);
             lblRequestOverview.TabIndex = 6;
             lblRequestOverview.Text = "Blood Request Overview";
             // 
             // txtSearchRequests
             // 
-            txtSearchRequests.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             txtSearchRequests.BackColor = Color.White;
             txtSearchRequests.BorderStyle = BorderStyle.FixedSingle;
             txtSearchRequests.Font = new Font("Segoe UI", 10F);
@@ -265,7 +271,6 @@ namespace Blood_Managment
             cmbBloodType.Location = new Point(295, 255);
             cmbBloodType.Name = "cmbBloodType";
             cmbBloodType.Size = new Size(125, 31);
-            cmbBloodType.SelectedIndex = 0;
             cmbBloodType.TabIndex = 8;
             // 
             // cmbStatus
@@ -276,7 +281,6 @@ namespace Blood_Managment
             cmbStatus.Location = new Point(435, 255);
             cmbStatus.Name = "cmbStatus";
             cmbStatus.Size = new Size(145, 31);
-            cmbStatus.SelectedIndex = 0;
             cmbStatus.TabIndex = 9;
             // 
             // btnNewRequest
@@ -300,14 +304,30 @@ namespace Blood_Managment
             // 
             dgvRequests.AllowUserToAddRows = false;
             dgvRequests.AllowUserToDeleteRows = false;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(247, 245, 246);
+            dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 51, 51);
+            dgvRequests.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             dgvRequests.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvRequests.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvRequests.BackgroundColor = Color.White;
             dgvRequests.BorderStyle = BorderStyle.None;
-            dgvRequests.ColumnHeadersDefaultCellStyle = headerStyle;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = Color.FromArgb(240, 238, 240);
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle2.ForeColor = Color.FromArgb(37, 37, 37);
+            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(240, 238, 240);
+            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(37, 37, 37);
+            dgvRequests.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgvRequests.ColumnHeadersHeight = 42;
             dgvRequests.Columns.AddRange(new DataGridViewColumn[] { colRequestId, colPatientName, colHospital, colRequestBloodType, colUnitsRequired, colRequestDate, colPriority, colRequestStatus });
-            dgvRequests.DefaultCellStyle = rowStyle;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = Color.White;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle3.ForeColor = Color.FromArgb(51, 51, 51);
+            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(243, 218, 221);
+            dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(37, 37, 37);
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
+            dgvRequests.DefaultCellStyle = dataGridViewCellStyle3;
             dgvRequests.EnableHeadersVisualStyles = false;
             dgvRequests.GridColor = Color.FromArgb(229, 225, 226);
             dgvRequests.Location = new Point(30, 305);
@@ -315,81 +335,67 @@ namespace Blood_Managment
             dgvRequests.Name = "dgvRequests";
             dgvRequests.ReadOnly = true;
             dgvRequests.RowHeadersVisible = false;
+            dgvRequests.RowHeadersWidth = 51;
             dgvRequests.RowTemplate.Height = 34;
             dgvRequests.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvRequests.Size = new Size(960, 265);
             dgvRequests.TabIndex = 11;
-            dgvRequests.AlternatingRowsDefaultCellStyle = alternatingRowStyle;
             // 
             // colRequestId
             // 
             colRequestId.HeaderText = "Request ID";
+            colRequestId.MinimumWidth = 6;
             colRequestId.Name = "colRequestId";
             colRequestId.ReadOnly = true;
             // 
             // colPatientName
             // 
             colPatientName.HeaderText = "Patient Name";
+            colPatientName.MinimumWidth = 6;
             colPatientName.Name = "colPatientName";
             colPatientName.ReadOnly = true;
             // 
             // colHospital
             // 
             colHospital.HeaderText = "Hospital";
+            colHospital.MinimumWidth = 6;
             colHospital.Name = "colHospital";
             colHospital.ReadOnly = true;
             // 
             // colRequestBloodType
             // 
             colRequestBloodType.HeaderText = "Blood Type";
+            colRequestBloodType.MinimumWidth = 6;
             colRequestBloodType.Name = "colRequestBloodType";
             colRequestBloodType.ReadOnly = true;
             // 
             // colUnitsRequired
             // 
             colUnitsRequired.HeaderText = "Units Required";
+            colUnitsRequired.MinimumWidth = 6;
             colUnitsRequired.Name = "colUnitsRequired";
             colUnitsRequired.ReadOnly = true;
             // 
             // colRequestDate
             // 
             colRequestDate.HeaderText = "Request Date";
+            colRequestDate.MinimumWidth = 6;
             colRequestDate.Name = "colRequestDate";
             colRequestDate.ReadOnly = true;
             // 
             // colPriority
             // 
             colPriority.HeaderText = "Priority";
+            colPriority.MinimumWidth = 6;
             colPriority.Name = "colPriority";
             colPriority.ReadOnly = true;
             // 
             // colRequestStatus
             // 
             colRequestStatus.HeaderText = "Status";
+            colRequestStatus.MinimumWidth = 6;
             colRequestStatus.Name = "colRequestStatus";
             colRequestStatus.ReadOnly = true;
-            // 
-            // headerStyle
-            // 
-            headerStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            headerStyle.BackColor = Color.FromArgb(240, 238, 240);
-            headerStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            headerStyle.ForeColor = Color.FromArgb(37, 37, 37);
-            headerStyle.SelectionBackColor = Color.FromArgb(240, 238, 240);
-            headerStyle.SelectionForeColor = Color.FromArgb(37, 37, 37);
-            // 
-            // rowStyle
-            // 
-            rowStyle.BackColor = Color.White;
-            rowStyle.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            rowStyle.ForeColor = Color.FromArgb(51, 51, 51);
-            rowStyle.SelectionBackColor = Color.FromArgb(243, 218, 221);
-            rowStyle.SelectionForeColor = Color.FromArgb(37, 37, 37);
-            // 
-            // alternatingRowStyle
-            // 
-            alternatingRowStyle.BackColor = Color.FromArgb(247, 245, 246);
-            alternatingRowStyle.ForeColor = Color.FromArgb(51, 51, 51);
             // 
             // RequestsControl
             // 
@@ -407,10 +413,10 @@ namespace Blood_Managment
             Controls.Add(pnlApprovedRequests);
             Controls.Add(pnlPendingRequests);
             Controls.Add(pnlTotalRequests);
-            Controls.Add(lblRequestsSubtitle);
             Controls.Add(lblRequestsTitle);
             Name = "RequestsControl";
             Size = new Size(1020, 606);
+            Load += RequestsControl_Load;
             pnlTotalRequests.ResumeLayout(false);
             pnlTotalRequests.PerformLayout();
             pnlPendingRequests.ResumeLayout(false);
@@ -427,7 +433,6 @@ namespace Blood_Managment
         #endregion
 
         private Label lblRequestsTitle;
-        private Label lblRequestsSubtitle;
         private Panel pnlTotalRequests;
         private Label lblTotalRequestsValue;
         private Label lblTotalRequestsTitle;

@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
 
 namespace Blood_Managment
 {
@@ -13,16 +10,7 @@ namespace Blood_Managment
         public DashboardControl()
         {
             InitializeComponent();
-            SharedData.DataChanged += SharedData_DataChanged;
-            InventoryManager.InventoryChanged += InventoryManager_InventoryChanged;
-            Disposed += DashboardControl_Disposed;
-            RefreshDashboard();
-        }
-
-        private void DashboardControl_Disposed(object? sender, EventArgs e)
-        {
-            SharedData.DataChanged -= SharedData_DataChanged;
-            InventoryManager.InventoryChanged -= InventoryManager_InventoryChanged;
+            Load += DashboardControl_Load;
         }
 
         private void DashboardControl_Load(object? sender, EventArgs e)
@@ -30,30 +18,86 @@ namespace Blood_Managment
             RefreshDashboard();
         }
 
-        private void SharedData_DataChanged(object? sender, EventArgs e)
+        public void RefreshDashboard()
         {
-            RefreshDashboard();
-        }
-
-        private void InventoryManager_InventoryChanged(object? sender, EventArgs e)
-        {
-            RefreshDashboard();
-        }
-
-        private void RefreshDashboard()
-        {
-            IReadOnlyList<InventoryStock> stocks = InventoryManager.GetAllStocks();
-            lblTotalUnits.Text = stocks.Sum(stock => stock.TotalUnits).ToString();
-            lblRequests.Text = SharedData.Requests.Count.ToString();
-            lblLowStock.Text = stocks.Count(stock => stock.Status is "Low Stock" or "Critical").ToString();
-            lblTotalDonors.Text = SharedData.Donors.Count.ToString();
-
-            dgvPriorityRequests.Rows.Clear();
-            foreach (RequestItem request in SharedData.Requests.Where(request => request.Priority == "Urgent"))
+            try
             {
-                dgvPriorityRequests.Rows.Add(request.PatientName, "-", request.BloodType, request.UnitsRequired, request.Status);
+                using (SqlConnection con = DatabaseConnection.GetConnection())
+                {
+                    con.Open();
+
+                    using (SqlCommand cmd = new SqlCommand(
+                        "SELECT COUNT(*) FROM Donors", con))
+                    {
+                        lblTotalDonors.Text =
+                            cmd.ExecuteScalar()?.ToString() ?? "0";
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(
+                        "SELECT SUM(AvailableUnits) FROM Inventory", con))
+                    {
+                        object? result = cmd.ExecuteScalar();
+                        lblTotalUnits.Text =
+                            result == DBNull.Value ? "0" : result?.ToString() ?? "0";
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(
+                        "SELECT COUNT(*) FROM BloodRequests", con))
+                    {
+                        lblRequests.Text =
+                            cmd.ExecuteScalar()?.ToString() ?? "0";
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(
+                        "SELECT COUNT(*) FROM Inventory WHERE AvailableUnits < 10", con))
+                    {
+                        lblLowStock.Text =
+                            cmd.ExecuteScalar()?.ToString() ?? "0";
+                    }
+
+                    DataTable dt = new DataTable();
+
+                    using (SqlCommand cmd = new SqlCommand(
+                        @"SELECT PatientName, Hospital, BloodType,
+                                 UnitsRequired, Status
+                          FROM BloodRequests
+                          WHERE Priority = @Priority", con))
+                    {
+                        cmd.Parameters.AddWithValue("@Priority", "Urgent");
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            dt.Load(reader);
+                        }
+                    }
+
+                    dgvPriorityRequests.DataSource = null;
+                    dgvPriorityRequests.Columns.Clear();
+                    dgvPriorityRequests.AutoGenerateColumns = true;
+                    dgvPriorityRequests.DataSource = dt;
+                }
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(
+                    "Database error: " + ex.Message,
+                    "Database Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "An error occurred: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
+        private void dgvPriorityRequests_CellContentClick(
+            object sender, DataGridViewCellEventArgs e)
+        {
+        }
     }
 }

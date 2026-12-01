@@ -32,7 +32,6 @@
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             lblDonorsTitle = new Label();
-            lblDonorsSubtitle = new Label();
             lblSearch = new Label();
             txtSearchDonors = new TextBox();
             dgvDonors = new DataGridView();
@@ -57,17 +56,6 @@
             lblDonorsTitle.Size = new Size(148, 50);
             lblDonorsTitle.TabIndex = 0;
             lblDonorsTitle.Text = "Donors";
-            // 
-            // lblDonorsSubtitle
-            // 
-            lblDonorsSubtitle.AutoSize = true;
-            lblDonorsSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblDonorsSubtitle.ForeColor = Color.FromArgb(119, 119, 119);
-            lblDonorsSubtitle.Location = new Point(30, 72);
-            lblDonorsSubtitle.Name = "lblDonorsSubtitle";
-            lblDonorsSubtitle.Size = new Size(260, 23);
-            lblDonorsSubtitle.TabIndex = 1;
-            lblDonorsSubtitle.Text = "Manage registered blood donors";
             // 
             // lblSearch
             // 
@@ -178,8 +166,8 @@
             // 
             // btnAddDonation
             // 
-            btnAddDonation.BackColor = Color.FromArgb(165, 42, 50);
             btnAddDonation.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAddDonation.BackColor = Color.FromArgb(165, 42, 50);
             btnAddDonation.Cursor = Cursors.Hand;
             btnAddDonation.FlatAppearance.BorderSize = 0;
             btnAddDonation.FlatAppearance.MouseOverBackColor = Color.FromArgb(116, 27, 37);
@@ -210,7 +198,6 @@
             btnRecordDonation.Text = "Record Donation";
             btnRecordDonation.UseVisualStyleBackColor = false;
             // 
-            // 
             // DonorsControl
             // 
             AccessibleName = "DonorsControl";
@@ -222,7 +209,6 @@
             Controls.Add(dgvDonors);
             Controls.Add(txtSearchDonors);
             Controls.Add(lblSearch);
-            Controls.Add(lblDonorsSubtitle);
             Controls.Add(lblDonorsTitle);
             Name = "DonorsControl";
             Size = new Size(1020, 606);
@@ -235,7 +221,6 @@
         #endregion
 
         private Label lblDonorsTitle;
-        private Label lblDonorsSubtitle;
         private Label lblSearch;
         private TextBox txtSearchDonors;
         private DataGridView dgvDonors;

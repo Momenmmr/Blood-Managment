@@ -1,3 +1,8 @@
+
+using System;
+using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
+
 namespace Blood_Managment
 {
     public partial class LoginForm : Form
@@ -18,6 +23,7 @@ namespace Blood_Managment
             errorProvider.Clear();
 
             bool isValid = true;
+
             if (string.IsNullOrWhiteSpace(txtUsername.Text))
             {
                 errorProvider.SetError(txtUsername, "Username or email is required.");
@@ -49,19 +55,63 @@ namespace Blood_Managment
                 return;
             }
 
-            isOpeningMainForm = true;
-            btnLogin.Enabled = false;
-
             try
             {
+                using (SqlConnection con = DatabaseConnection.GetConnection())
+                {
+                    con.Open();
+
+                    string query = "SELECT COUNT(*) FROM Users WHERE (Username = @Username OR Email = @Username) AND Password = @Password";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Username", txtUsername.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Password", txtPassword.Text);
+
+                        int userCount = Convert.ToInt32(cmd.ExecuteScalar());
+
+                        if (userCount == 0)
+                        {
+                            MessageBox.Show(
+                                this,
+                                "Invalid username/email or password.",
+                                "Sign In",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+
+                            txtPassword.Clear();
+                            txtPassword.Focus();
+                            return;
+                        }
+                    }
+                }
+
+                isOpeningMainForm = true;
+                btnLogin.Enabled = false;
+
                 MainForm mainForm = new();
                 MainFormReady?.Invoke(this, new MainFormReadyEventArgs(mainForm));
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "Database error: " + ex.Message,
+                    "Sign In",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
                 isOpeningMainForm = false;
                 btnLogin.Enabled = true;
-                MessageBox.Show(this, $"The main application could not be opened.\n\n{ex.Message}", "Sign In", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                MessageBox.Show(
+                    this,
+                    "The main application could not be opened.\n\n" + ex.Message,
+                    "Sign In",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -94,6 +144,9 @@ namespace Blood_Managment
             registerForm.ShowDialog(this);
         }
 
+        private void LoginForm_Load(object sender, EventArgs e)
+        {
+        }
     }
 
     public sealed class MainFormReadyEventArgs : EventArgs

@@ -52,7 +52,6 @@
             lblTotalDonors = new Label();
             lblTotalDonorsTitle = new Label();
             pnlTotalDonorsAccent = new Panel();
-            lblPageSubtitle = new Label();
             lblPageTitle = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvPriorityRequests).BeginInit();
             pnlLowStock.SuspendLayout();
@@ -77,6 +76,7 @@
             dgvPriorityRequests.RowHeadersWidth = 51;
             dgvPriorityRequests.Size = new Size(850, 280);
             dgvPriorityRequests.TabIndex = 22;
+            dgvPriorityRequests.CellContentClick += dgvPriorityRequests_CellContentClick;
             // 
             // colName
             // 
@@ -300,18 +300,6 @@
             pnlTotalDonorsAccent.Size = new Size(5, 83);
             pnlTotalDonorsAccent.TabIndex = 2;
             // 
-            // lblPageSubtitle
-            // 
-            lblPageSubtitle.AutoSize = true;
-            lblPageSubtitle.BackColor = Color.Transparent;
-            lblPageSubtitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblPageSubtitle.ForeColor = Color.FromArgb(119, 119, 119);
-            lblPageSubtitle.Location = new Point(92, 63);
-            lblPageSubtitle.Name = "lblPageSubtitle";
-            lblPageSubtitle.Size = new Size(138, 23);
-            lblPageSubtitle.TabIndex = 16;
-            lblPageSubtitle.Text = "System Overview";
-            // 
             // lblPageTitle
             // 
             lblPageTitle.AutoSize = true;
@@ -336,7 +324,6 @@
             Controls.Add(pnlRequests);
             Controls.Add(pnlTotalUnits);
             Controls.Add(pnlTotalDonors);
-            Controls.Add(lblPageSubtitle);
             Controls.Add(lblPageTitle);
             Name = "DashboardControl";
             Size = new Size(1159, 720);
@@ -379,7 +366,6 @@
         private Label lblTotalDonors;
         private Label lblTotalDonorsTitle;
         private Panel pnlTotalDonorsAccent;
-        private Label lblPageSubtitle;
         private Label lblPageTitle;
     }
 }

@@ -271,6 +271,7 @@ namespace Blood_Managment
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Blood Bank Management System - Sign In";
+            Load += LoginForm_Load;
             Resize += LoginForm_Resize;
             pnlBranding.ResumeLayout(false);
             pnlBranding.PerformLayout();

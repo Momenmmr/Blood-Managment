@@ -192,6 +192,7 @@
             pnlContent.Name = "pnlContent";
             pnlContent.Size = new Size(972, 703);
             pnlContent.TabIndex = 5;
+            pnlContent.Paint += pnlContent_Paint;
             // 
             // MainForm
             // 
@@ -205,6 +206,7 @@
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Blood Bank Management System";
+            Load += MainForm_Load;
             panel1.ResumeLayout(false);
             ResumeLayout(false);
         }

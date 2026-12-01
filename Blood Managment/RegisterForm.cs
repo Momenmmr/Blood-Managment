@@ -1,4 +1,9 @@
+
+using System;
+using System.Linq;
 using System.Net.Mail;
+using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
 
 namespace Blood_Managment
 {
@@ -19,8 +24,10 @@ namespace Blood_Managment
 
             txtFullName.Text = txtFullName.Text.Trim();
             txtUsername.Text = txtUsername.Text.Trim();
+            txtEmail.Text = txtEmail.Text.Trim();
 
             bool isValid = true;
+
             if (string.IsNullOrWhiteSpace(txtFullName.Text))
             {
                 errorProvider.SetError(txtFullName, "Full name is required.");
@@ -63,12 +70,73 @@ namespace Blood_Managment
                 return;
             }
 
-            MessageBox.Show(
-                this,
-                "Registration is currently a prototype. No account was created or stored.",
-                "Create Account",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            try
+            {
+                using (SqlConnection con = DatabaseConnection.GetConnection())
+                {
+                    con.Open();
+
+                    string checkQuery = "SELECT COUNT(*) FROM Users WHERE Username = @Username OR Email = @Email";
+
+                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
+                    {
+                        checkCmd.Parameters.AddWithValue("@Username", txtUsername.Text);
+                        checkCmd.Parameters.AddWithValue("@Email", txtEmail.Text);
+
+                        int existingUser = Convert.ToInt32(checkCmd.ExecuteScalar());
+
+                        if (existingUser > 0)
+                        {
+                            MessageBox.Show(
+                                this,
+                                "Username or email already exists.",
+                                "Registration",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+
+                            return;
+                        }
+                    }
+
+                    string insertQuery = "INSERT INTO Users (Username, Email, Password) VALUES (@Username, @Email, @Password)";
+
+                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Username", txtUsername.Text);
+                        cmd.Parameters.AddWithValue("@Email", txtEmail.Text);
+                        cmd.Parameters.AddWithValue("@Password", txtPassword.Text);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                MessageBox.Show(
+                    this,
+                    "Your account has been created successfully!",
+                    "Registration",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                Close();
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "Database error: " + ex.Message,
+                    "Registration Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "An error occurred: " + ex.Message,
+                    "Registration Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
@@ -115,7 +183,8 @@ namespace Blood_Managment
             try
             {
                 MailAddress address = new(value.Trim());
-                return address.Address.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase) && value.Count(character => character == '@') == 1;
+                return address.Address.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase)
+                    && value.Count(character => character == '@') == 1;
             }
             catch (FormatException)
             {
@@ -126,6 +195,10 @@ namespace Blood_Managment
         private static bool IsValidPhone(string value)
         {
             return value.Length == 11 && value.All(character => character is >= '0' and <= '9');
+        }
+
+        private void RegisterForm_Load(object sender, EventArgs e)
+        {
         }
     }
 }

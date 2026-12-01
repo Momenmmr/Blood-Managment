@@ -178,6 +178,7 @@ namespace Blood_Managment
             Name = "ForgotPasswordForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Blood Bank Management System - Forgot Password";
+            Load += ForgotPasswordForm_Load;
             pnlBranding.ResumeLayout(false);
             pnlReset.ResumeLayout(false);
             pnlResetContent.ResumeLayout(false);
