@@ -209,4 +209,9 @@ public sealed partial class NetworkServerForm : Form
             lstClients.EndUpdate();
         }
     }
+
+    private void root_Paint(object sender, PaintEventArgs e)
+    {
+
+    }
 }
