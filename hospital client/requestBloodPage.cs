@@ -21,6 +21,8 @@ namespace hospital_client
             tcpClient = client;
         }
 
+        public event EventHandler? RequestSaved;
+
         private async void btnSubmit_Click(object? sender, EventArgs e)
         {
             string patientName = txtPatientName.Text.Trim();
@@ -59,6 +61,11 @@ namespace hospital_client
 
                 NetworkMessage response = await tcpClient.SubmitBloodRequestAsync(
                     request, submitCancellation.Token);
+                if (response.Type == "BloodRequestResponse" && response.GeneratedRequestId.HasValue)
+                {
+                    RequestSaved?.Invoke(this, EventArgs.Empty);
+                }
+
                 bool accepted = response.Type == "BloodRequestResponse" && response.Success == true;
                 string result = response.Message ?? "The server returned no details.";
                 if (response.GeneratedRequestId.HasValue)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -17,6 +18,9 @@ public sealed class NetworkMessage
     public int? AvailableUnits { get; set; }
     public int? GeneratedRequestId { get; set; }
     public string? Status { get; set; }
+    public long? TotalRequests { get; set; }
+    public long? ApprovedRequests { get; set; }
+    public List<RecentBloodRequest>? RecentRequests { get; set; }
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -31,4 +35,15 @@ public sealed class NetworkMessage
     }
 
     public string Serialize() => JsonSerializer.Serialize(this, JsonOptions);
+}
+
+public sealed class RecentBloodRequest
+{
+    public int RequestId { get; set; }
+    public string PatientName { get; set; } = string.Empty;
+    public string BloodType { get; set; } = string.Empty;
+    public int UnitsRequired { get; set; }
+    public string Priority { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public DateTime RequestDate { get; set; }
 }

@@ -31,14 +31,12 @@
             label1 = new Label();
             panel1 = new Panel();
             button1 = new Button();
-            button3 = new Button();
             button4 = new Button();
             panel2 = new Panel();
             label2 = new Label();
             pnlContent = new Panel();
             dashboardPage1 = new dashboardPage();
             requestBloodPage1 = new requestBloodPage();
-            myRequestsPage1 = new myRequestsPage();
             panel1.SuspendLayout();
             pnlContent.SuspendLayout();
             SuspendLayout();
@@ -61,7 +59,6 @@
             panel1.AccessibleName = "pnlSidebar";
             panel1.BackColor = Color.FromArgb(23, 44, 69);
             panel1.Controls.Add(button1);
-            panel1.Controls.Add(button3);
             panel1.Controls.Add(button4);
             panel1.Controls.Add(panel2);
             panel1.Controls.Add(label2);
@@ -94,26 +91,6 @@
             button1.TextAlign = ContentAlignment.MiddleLeft;
             button1.UseVisualStyleBackColor = false;
             button1.Click += button1_Click;
-            // 
-            // button3
-            // 
-            button3.AccessibleName = "btnInventory";
-            button3.BackColor = Color.FromArgb(23, 44, 69);
-            button3.Cursor = Cursors.Hand;
-            button3.FlatAppearance.BorderSize = 0;
-            button3.FlatAppearance.MouseDownBackColor = Color.FromArgb(94, 21, 30);
-            button3.FlatAppearance.MouseOverBackColor = Color.FromArgb(146, 48, 58);
-            button3.FlatStyle = FlatStyle.Flat;
-            button3.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            button3.ForeColor = Color.White;
-            button3.Location = new Point(22, 258);
-            button3.Name = "button3";
-            button3.Size = new Size(252, 42);
-            button3.TabIndex = 3;
-            button3.Text = "My Requests";
-            button3.TextAlign = ContentAlignment.MiddleLeft;
-            button3.UseVisualStyleBackColor = false;
-            button3.Click += button3_Click;
             // 
             // button4
             // 
@@ -163,7 +140,6 @@
             pnlContent.BackColor = Color.FromArgb(244, 243, 244);
             pnlContent.Controls.Add(dashboardPage1);
             pnlContent.Controls.Add(requestBloodPage1);
-            pnlContent.Controls.Add(myRequestsPage1);
             pnlContent.Dock = DockStyle.Fill;
             pnlContent.Location = new Point(280, 0);
             pnlContent.Name = "pnlContent";
@@ -193,17 +169,6 @@
             requestBloodPage1.TabIndex = 1;
             requestBloodPage1.Visible = false;
             // 
-            // myRequestsPage1
-            // 
-            myRequestsPage1.BackColor = Color.FromArgb(244, 246, 250);
-            myRequestsPage1.Dock = DockStyle.Fill;
-            myRequestsPage1.Location = new Point(0, 0);
-            myRequestsPage1.Name = "myRequestsPage1";
-            myRequestsPage1.Padding = new Padding(0, 0, 16, 16);
-            myRequestsPage1.Size = new Size(873, 694);
-            myRequestsPage1.TabIndex = 2;
-            myRequestsPage1.Visible = false;
-            // 
             // mainform
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -222,13 +187,11 @@
         private Label label1;
         private Panel panel1;
         private Button button1;
-        private Button button3;
         private Button button4;
         private Panel panel2;
         private Label label2;
         private Panel pnlContent;
         private dashboardPage dashboardPage1;
         private requestBloodPage requestBloodPage1;
-        private myRequestsPage myRequestsPage1;
     }
 }

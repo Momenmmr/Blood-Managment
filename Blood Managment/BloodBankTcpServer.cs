@@ -219,6 +219,8 @@ public sealed class BloodBankTcpServer
                 {
                     "InventoryQuery" => await HandleInventoryQueryAsync(request, cancellationToken)
                         .ConfigureAwait(false),
+                    "DashboardQuery" => await HandleDashboardQueryAsync(request, cancellationToken)
+                        .ConfigureAwait(false),
                     "SubmitBloodRequest" => await HandleBloodRequestAsync(
                         request, session, cancellationToken).ConfigureAwait(false),
                     _ => Error(request.RequestId, "Unsupported message type.")
@@ -295,6 +297,65 @@ public sealed class BloodBankTcpServer
             AvailableUnits = Convert.ToInt32(result),
             Success = true,
             Message = $"Blood type {bloodType}: {Convert.ToInt32(result)} units available."
+        };
+    }
+
+    private static async Task<NetworkMessage> HandleDashboardQueryAsync(
+        NetworkMessage request, CancellationToken cancellationToken)
+    {
+        using SqlConnection connection = DatabaseConnection.GetConnection();
+        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+
+        long totalRequests;
+        long approvedRequests;
+        using (SqlCommand statisticsCommand = new(
+            "SELECT COUNT_BIG(*), COUNT_BIG(CASE WHEN Status = @Approved THEN 1 END) FROM BloodRequests",
+            connection))
+        {
+            statisticsCommand.Parameters.Add("@Approved", SqlDbType.NVarChar, 20).Value = "Approved";
+            using SqlDataReader reader = await statisticsCommand.ExecuteReaderAsync(cancellationToken)
+                .ConfigureAwait(false);
+            if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                throw new InvalidOperationException("The dashboard statistics query returned no result.");
+            }
+
+            totalRequests = reader.GetInt64(0);
+            approvedRequests = reader.GetInt64(1);
+        }
+
+        List<RecentBloodRequest> recentRequests = new();
+        using (SqlCommand recentRequestsCommand = new(@"
+            SELECT TOP (3) RequestID, PatientName, BloodType, UnitsRequired,
+                           Priority, Status, RequestDate
+            FROM BloodRequests
+            ORDER BY RequestDate DESC, RequestID DESC", connection))
+        using (SqlDataReader reader = await recentRequestsCommand.ExecuteReaderAsync(cancellationToken)
+            .ConfigureAwait(false))
+        {
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                recentRequests.Add(new RecentBloodRequest
+                {
+                    RequestId = reader.GetInt32(0),
+                    PatientName = reader.GetString(1),
+                    BloodType = reader.GetString(2),
+                    UnitsRequired = reader.GetInt32(3),
+                    Priority = reader.GetString(4),
+                    Status = reader.GetString(5),
+                    RequestDate = reader.GetDateTime(6)
+                });
+            }
+        }
+
+        return new NetworkMessage
+        {
+            Type = "DashboardResponse",
+            RequestId = request.RequestId,
+            Success = true,
+            TotalRequests = totalRequests,
+            ApprovedRequests = approvedRequests,
+            RecentRequests = recentRequests
         };
     }
 

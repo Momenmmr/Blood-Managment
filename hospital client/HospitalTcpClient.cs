@@ -68,12 +68,52 @@ internal sealed class HospitalTcpClient : IDisposable
         }
     }
 
-    public async Task<NetworkMessage> SubmitBloodRequestAsync(
+    public async Task DisconnectAsync(CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed) != 0, this);
+        await connectionSemaphore.WaitAsync(cancellationToken);
+        try
+        {
+            ConnectionStateChanged?.Invoke(this, new ConnectionStateChangedEventArgs("Disconnecting..."));
+            Task? activeReceiveTask = receiveTask;
+            receiveTask = null;
+            CloseConnection();
+            FailPendingRequests(new IOException("The Hospital Client disconnected from the server."));
+
+            if (activeReceiveTask != null)
+            {
+                await activeReceiveTask.ConfigureAwait(false);
+            }
+
+            ConnectionStateChanged?.Invoke(this, new ConnectionStateChangedEventArgs("Disconnected"));
+        }
+        finally
+        {
+            connectionSemaphore.Release();
+        }
+    }
+
+    public Task<NetworkMessage> GetDashboardDataAsync(CancellationToken cancellationToken)
+    {
+        return SendCorrelatedRequestAsync(new NetworkMessage
+        {
+            Type = "DashboardQuery",
+            RequestId = Guid.NewGuid().ToString("N")
+        }, cancellationToken);
+    }
+
+    public Task<NetworkMessage> SubmitBloodRequestAsync(
+        NetworkMessage request, CancellationToken cancellationToken)
+    {
+        return SendCorrelatedRequestAsync(request, cancellationToken);
+    }
+
+    private async Task<NetworkMessage> SendCorrelatedRequestAsync(
         NetworkMessage request, CancellationToken cancellationToken)
     {
         if (!IsConnected || connection == null)
         {
-            throw new InvalidOperationException("Connect to the server before submitting a request.");
+            throw new InvalidOperationException("Connect to the server before sending a request.");
         }
 
         string requestId = request.RequestId ?? throw new ArgumentException(
@@ -138,11 +178,16 @@ internal sealed class HospitalTcpClient : IDisposable
 
             if (disconnectError != null)
             {
-                foreach (var request in pendingRequests.Values)
-                {
-                    request.TrySetException(disconnectError);
-                }
+                FailPendingRequests(disconnectError);
             }
+        }
+    }
+
+    private void FailPendingRequests(Exception exception)
+    {
+        foreach (var request in pendingRequests.Values)
+        {
+            request.TrySetException(exception);
         }
     }
 
