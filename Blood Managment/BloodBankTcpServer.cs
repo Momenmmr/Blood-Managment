@@ -379,9 +379,10 @@ public sealed class BloodBankTcpServer
 
         if (isNewRequest)
         {
+            NetworkMessage response;
             try
             {
-                NetworkMessage response = await SaveBloodRequestAsync(
+                response = await SaveBloodRequestAsync(
                     requestKey, details, cancellationToken).ConfigureAwait(false);
                 entry.Completion.TrySetResult(response);
             }
@@ -401,7 +402,7 @@ public sealed class BloodBankTcpServer
                 throw;
             }
 
-            WriteLog($"Blood request saved from {hospital}: {bloodType}, {unitsRequired} unit(s).");
+            WriteLog($"Blood request {response.Status} for {hospital}: {bloodType}, {unitsRequired} unit(s), ID {response.GeneratedRequestId}.");
             await BroadcastNotificationAsync(
                 requestingClient,
                 new NetworkMessage
@@ -420,30 +421,92 @@ public sealed class BloodBankTcpServer
     {
         using SqlConnection connection = DatabaseConnection.GetConnection();
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-        using SqlCommand command = new(@"
-            INSERT INTO BloodRequests
-                (PatientName, Hospital, BloodType, UnitsRequired, RequestDate, Priority, Status)
-            OUTPUT INSERTED.RequestID
-            VALUES
-                (@PatientName, @Hospital, @BloodType, @UnitsRequired, @RequestDate, @Priority, @Status)", connection);
-        command.Parameters.Add("@PatientName", SqlDbType.NVarChar, 100).Value = details.PatientName;
-        command.Parameters.Add("@Hospital", SqlDbType.NVarChar, 150).Value = details.Hospital;
-        command.Parameters.Add("@BloodType", SqlDbType.NVarChar, 3).Value = details.BloodType;
-        command.Parameters.Add("@UnitsRequired", SqlDbType.Int).Value = details.UnitsRequired;
-        command.Parameters.Add("@RequestDate", SqlDbType.Date).Value = DateTime.Today;
-        command.Parameters.Add("@Priority", SqlDbType.NVarChar, 20).Value = details.Priority;
-        command.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = "Pending";
-        int requestId = Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken)
-            .ConfigureAwait(false));
+        await using SqlTransaction transaction =
+            (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
 
-        return new NetworkMessage
+        try
         {
-            Type = "BloodRequestResponse",
-            RequestId = requestKey,
-            GeneratedRequestId = requestId,
-            Success = true,
-            Message = $"Blood request saved. Request ID: {requestId}."
-        };
+            int availableUnits;
+            using (SqlCommand inventoryCommand = new(
+                "SELECT AvailableUnits FROM Inventory WITH (UPDLOCK, HOLDLOCK) WHERE BloodType = @BloodType",
+                connection, transaction))
+            {
+                inventoryCommand.Parameters.Add("@BloodType", SqlDbType.NVarChar, 3).Value = details.BloodType;
+                object? inventoryResult = await inventoryCommand.ExecuteScalarAsync(cancellationToken)
+                    .ConfigureAwait(false);
+                if (inventoryResult == null || inventoryResult == DBNull.Value)
+                {
+                    throw new InvalidOperationException(
+                        $"Blood type {details.BloodType} is not present in inventory.");
+                }
+
+                availableUnits = Convert.ToInt32(inventoryResult);
+            }
+
+            bool approved = availableUnits >= details.UnitsRequired;
+            string status = approved ? "Approved" : "Declined";
+            if (approved)
+            {
+                using SqlCommand reserveCommand = new(@"
+                    UPDATE Inventory
+                    SET AvailableUnits = AvailableUnits - @Units,
+                        ReservedUnits = ReservedUnits + @Units
+                    WHERE BloodType = @BloodType AND AvailableUnits >= @Units", connection, transaction);
+                reserveCommand.Parameters.Add("@Units", SqlDbType.Int).Value = details.UnitsRequired;
+                reserveCommand.Parameters.Add("@BloodType", SqlDbType.NVarChar, 3).Value = details.BloodType;
+                if (await reserveCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false) != 1)
+                {
+                    throw new InvalidOperationException("Inventory changed before the reservation could be completed.");
+                }
+
+                availableUnits -= details.UnitsRequired;
+            }
+
+            int requestId;
+            using (SqlCommand insertCommand = new(@"
+                INSERT INTO BloodRequests
+                    (PatientName, Hospital, BloodType, UnitsRequired, RequestDate, Priority, Status)
+                OUTPUT INSERTED.RequestID
+                VALUES
+                    (@PatientName, @Hospital, @BloodType, @UnitsRequired, @RequestDate, @Priority, @Status)",
+                connection, transaction))
+            {
+                insertCommand.Parameters.Add("@PatientName", SqlDbType.NVarChar, 100).Value = details.PatientName;
+                insertCommand.Parameters.Add("@Hospital", SqlDbType.NVarChar, 150).Value = details.Hospital;
+                insertCommand.Parameters.Add("@BloodType", SqlDbType.NVarChar, 3).Value = details.BloodType;
+                insertCommand.Parameters.Add("@UnitsRequired", SqlDbType.Int).Value = details.UnitsRequired;
+                insertCommand.Parameters.Add("@RequestDate", SqlDbType.Date).Value = DateTime.Today;
+                insertCommand.Parameters.Add("@Priority", SqlDbType.NVarChar, 20).Value = details.Priority;
+                insertCommand.Parameters.Add("@Status", SqlDbType.NVarChar, 20).Value = status;
+                requestId = Convert.ToInt32(await insertCommand.ExecuteScalarAsync(cancellationToken)
+                    .ConfigureAwait(false));
+            }
+
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+            return new NetworkMessage
+            {
+                Type = "BloodRequestResponse",
+                RequestId = requestKey,
+                GeneratedRequestId = requestId,
+                BloodType = details.BloodType,
+                UnitsRequired = details.UnitsRequired,
+                PatientName = details.PatientName,
+                Hospital = details.Hospital,
+                Priority = details.Priority,
+                Status = status,
+                AvailableUnits = availableUnits,
+                Success = true,
+                Message = approved
+                    ? $"Your request has been approved. {details.UnitsRequired} {details.BloodType} units have been reserved."
+                    : $"Only {availableUnits} {details.BloodType} units are currently available. You requested {details.UnitsRequired} units."
+            };
+        }
+        catch
+        {
+            await transaction.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
     }
 
     private async Task BroadcastNotificationAsync(

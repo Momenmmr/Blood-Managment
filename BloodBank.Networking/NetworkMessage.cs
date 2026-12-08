@@ -16,6 +16,7 @@ public sealed class NetworkMessage
     public string? Message { get; set; }
     public int? AvailableUnits { get; set; }
     public int? GeneratedRequestId { get; set; }
+    public string? Status { get; set; }
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

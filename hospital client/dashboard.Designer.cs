@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            mainform1 = new mainform();
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             dgvPriorityRequests = new DataGridView();
             colName = new DataGridViewTextBoxColumn();
@@ -68,6 +69,7 @@
             dgvPriorityRequests.BackgroundColor = Color.White;
             dgvPriorityRequests.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvPriorityRequests.ColumnHeadersHeight = 29;
+            dgvPriorityRequests.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvPriorityRequests.Columns.AddRange(new DataGridViewColumn[] { colName, colAge, colBloodType, colAmount, colStatus });
             dgvPriorityRequests.Location = new Point(97, 359);
             dgvPriorityRequests.Name = "dgvPriorityRequests";
@@ -310,22 +312,25 @@
             lblPageTitle.Size = new Size(211, 50);
             lblPageTitle.TabIndex = 23;
             lblPageTitle.Text = "Dashboard";
-            // 
+            //
+            // mainform1
+            //
+            mainform1.Dock = DockStyle.Fill;
+            mainform1.Location = new Point(0, 0);
+            mainform1.Name = "mainform1";
+            mainform1.Size = new Size(1089, 665);
+            mainform1.TabIndex = 0;
+            //
             // dashboard
-            // 
+            //
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1089, 665);
-            Controls.Add(dgvPriorityRequests);
-            Controls.Add(lblPriorityRequests);
-            Controls.Add(pnlLowStock);
-            Controls.Add(pnlRequests);
-            Controls.Add(pnlTotalUnits);
-            Controls.Add(pnlTotalDonors);
-            Controls.Add(lblPageTitle);
+            ClientSize = new Size(1153, 694);
+            Controls.Add(mainform1);
+            MinimumSize = new Size(1000, 740);
             Name = "dashboard";
-            Text = "Form1";
-            Load += this.dashboard_Load;
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "BloodLink - Hospital Portal";
             ((System.ComponentModel.ISupportInitialize)dgvPriorityRequests).EndInit();
             pnlLowStock.ResumeLayout(false);
             pnlLowStock.PerformLayout();
@@ -365,5 +370,6 @@
         private Panel pnlTotalDonors;
         private Panel pnlTotalDonorsAccent;
         private Label lblPageTitle;
+        private mainform mainform1;
     }
 }
