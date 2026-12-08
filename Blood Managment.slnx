@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="Blood Managment/Blood Managment.csproj" />
   <Project Path="BloodBank.Networking/BloodBank.Networking.csproj" />
+  <Project Path="hospital client/hospital client.csproj" Id="49c99d76-277d-43de-ab0e-72a5c58ad8a7" />
 </Solution>
