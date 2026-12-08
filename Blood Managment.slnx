@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="Blood Managment/Blood Managment.csproj" />
+  <Project Path="BloodBank.Networking/BloodBank.Networking.csproj" />
 </Solution>

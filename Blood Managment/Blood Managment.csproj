@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <ProjectReference Include="..\BloodBank.Networking\BloodBank.Networking.csproj" />
   </ItemGroup>
 
   <ItemGroup>

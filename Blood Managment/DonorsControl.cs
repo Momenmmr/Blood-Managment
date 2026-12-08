@@ -219,7 +219,7 @@ namespace Blood_Managment
                     lblDonorRefreshStatus.Text = "Donor refresh cancelled.";
                 }
             }
-            catch (SqlException ex) when (cancellationToken.IsCancellationRequested)
+            catch (SqlException) when (cancellationToken.IsCancellationRequested)
             {
                 if (!IsDisposed && requestNumber == refreshRequestNumber)
                 {
@@ -812,6 +812,11 @@ namespace Blood_Managment
         };
 
         private void DonorsControl_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void dgvDonors_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }

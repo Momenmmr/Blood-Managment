@@ -124,6 +124,7 @@
             dgvDonors.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvDonors.Size = new Size(960, 350);
             dgvDonors.TabIndex = 4;
+            dgvDonors.CellContentClick += dgvDonors_CellContentClick;
             // 
             // colDonorId
             // 
