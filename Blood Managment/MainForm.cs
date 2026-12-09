@@ -1,3 +1,6 @@
+
+using Blood_Managment.Reports;
+
 namespace Blood_Managment
 {
     public partial class MainForm : Form
@@ -6,22 +9,9 @@ namespace Blood_Managment
         private readonly DonorsControl donorsControl;
         private readonly InventoryControl inventoryControl;
         private readonly RequestsControl requestsControl;
-        private readonly Button btnNetworkServer = new()
-        {
-            AccessibleName = "btnNetworkServer",
-            BackColor = Color.FromArgb(165, 42, 50),
-            Cursor = Cursors.Hand,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0),
-            ForeColor = Color.White,
-            Location = new Point(8, 360),
-            Name = "btnNetworkServer",
-            Size = new Size(190, 42),
-            Text = "Network Server",
-            TextAlign = ContentAlignment.MiddleLeft,
-            UseVisualStyleBackColor = false
-        };
+
         private NetworkServerForm? networkServerForm;
+        private bool closingAfterServerShutdown;
 
         public MainForm()
         {
@@ -47,17 +37,20 @@ namespace Blood_Managment
                 Dock = DockStyle.Fill
             };
 
+            // Navigation events
             button1.Click += btnDashboard_Click;
             button4.Click += btnDonors_Click;
             button3.Click += btnInventory_Click;
             button2.Click += btnRequests_Click;
-            btnNetworkServer.FlatAppearance.BorderSize = 0;
-            btnNetworkServer.FlatAppearance.MouseDownBackColor = Color.FromArgb(94, 21, 30);
-            btnNetworkServer.FlatAppearance.MouseOverBackColor = Color.FromArgb(146, 48, 58);
+
+            // Network Server and Reports events
             btnNetworkServer.Click += btnNetworkServer_Click;
-            panel1.Controls.Add(btnNetworkServer);
+            btnReports.Click += btnReports_Click;
+
+            // Inventory monitoring
             inventoryControl.LowStockCountChanged += InventoryControl_LowStockCountChanged;
             inventoryControl.LowStockMonitorError += InventoryControl_LowStockMonitorError;
+
             Shown += MainForm_Shown;
             FormClosing += MainForm_FormClosing;
 
@@ -107,8 +100,63 @@ namespace Blood_Managment
             }
 
             networkServerForm = new NetworkServerForm();
-            networkServerForm.FormClosed += (_, _) => networkServerForm = null;
+
+            networkServerForm.FormClosed += (_, _) =>
+            {
+                networkServerForm = null;
+            };
+
             networkServerForm.Show(this);
+        }
+
+        private async void btnReports_Click(object? sender, EventArgs e)
+        {
+            using SaveFileDialog dialog = new()
+            {
+                AddExtension = true,
+                DefaultExt = "pdf",
+                FileName = $"BloodBank_Report_{DateTime.Now:yyyy-MM-dd}.pdf",
+                Filter = "PDF report (*.pdf)|*.pdf",
+                OverwritePrompt = true,
+                Title = "Export Blood Bank Report"
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            btnReports.Enabled = false;
+
+            try
+            {
+                BloodBankReportData report =
+                    await new BloodBankReportDataService().LoadLatestAsync();
+
+                await new BloodBankPdfReportService().SaveAsync(
+                    report,
+                    dialog.FileName);
+
+                MessageBox.Show(
+                    this,
+                    $"The report was saved successfully to:\n{dialog.FileName}",
+                    "Report Exported",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "The report could not be created.\n\n" + ex.Message,
+                    "Report Export Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnReports.Enabled = true;
+            }
         }
 
         private async void MainForm_Load(object sender, EventArgs e)
@@ -121,35 +169,40 @@ namespace Blood_Managment
             inventoryControl.StartLowStockMonitor();
         }
 
-        private bool closingAfterServerShutdown;
-
-        private async void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
+        private async void MainForm_FormClosing(
+            object? sender,
+            FormClosingEventArgs e)
         {
-            if (closingAfterServerShutdown || networkServerForm is not { IsDisposed: false })
+            if (closingAfterServerShutdown ||
+                networkServerForm is not { IsDisposed: false })
             {
                 inventoryControl.StopLowStockMonitor();
                 return;
             }
 
             e.Cancel = true;
+
             if (!await networkServerForm.ShutdownAsync())
             {
                 return;
             }
 
             networkServerForm.Close();
+
             closingAfterServerShutdown = true;
             Close();
         }
 
         private void InventoryControl_LowStockCountChanged(
-            object? sender, InventoryControl.LowStockCountChangedEventArgs e)
+            object? sender,
+            InventoryControl.LowStockCountChangedEventArgs e)
         {
             dashboardControl.UpdateLowStockAlertCount(e.Count);
         }
 
         private void InventoryControl_LowStockMonitorError(
-            object? sender, InventoryControl.LowStockMonitorErrorEventArgs e)
+            object? sender,
+            InventoryControl.LowStockMonitorErrorEventArgs e)
         {
             MessageBox.Show(
                 this,
