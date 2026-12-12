@@ -28,9 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
             lblDonorsTitle = new Label();
             lblSearch = new Label();
             txtSearchDonors = new TextBox();
@@ -89,31 +89,31 @@
             // 
             dgvDonors.AllowUserToAddRows = false;
             dgvDonors.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle1.BackColor = Color.FromArgb(247, 245, 246);
-            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 51, 51);
-            dgvDonors.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle7.BackColor = Color.FromArgb(247, 245, 246);
+            dataGridViewCellStyle7.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle7.ForeColor = Color.FromArgb(51, 51, 51);
+            dgvDonors.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle7;
             dgvDonors.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvDonors.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvDonors.BackgroundColor = Color.White;
             dgvDonors.BorderStyle = BorderStyle.None;
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = Color.FromArgb(240, 238, 240);
-            dataGridViewCellStyle2.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle2.ForeColor = Color.FromArgb(37, 37, 37);
-            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(240, 238, 240);
-            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(37, 37, 37);
-            dgvDonors.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = Color.FromArgb(240, 238, 240);
+            dataGridViewCellStyle8.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle8.ForeColor = Color.FromArgb(37, 37, 37);
+            dataGridViewCellStyle8.SelectionBackColor = Color.FromArgb(240, 238, 240);
+            dataGridViewCellStyle8.SelectionForeColor = Color.FromArgb(37, 37, 37);
+            dgvDonors.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
             dgvDonors.ColumnHeadersHeight = 42;
             dgvDonors.Columns.AddRange(new DataGridViewColumn[] { colDonorId, colDonorName, colDonorAge, colDonorBloodType, colDonorPhone, colLastDonation });
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = Color.White;
-            dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            dataGridViewCellStyle3.ForeColor = Color.FromArgb(51, 51, 51);
-            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(243, 218, 221);
-            dataGridViewCellStyle3.SelectionForeColor = Color.FromArgb(37, 37, 37);
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
-            dgvDonors.DefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = Color.White;
+            dataGridViewCellStyle9.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle9.ForeColor = Color.FromArgb(51, 51, 51);
+            dataGridViewCellStyle9.SelectionBackColor = Color.FromArgb(243, 218, 221);
+            dataGridViewCellStyle9.SelectionForeColor = Color.FromArgb(37, 37, 37);
+            dataGridViewCellStyle9.WrapMode = DataGridViewTriState.False;
+            dgvDonors.DefaultCellStyle = dataGridViewCellStyle9;
             dgvDonors.EnableHeadersVisualStyles = false;
             dgvDonors.GridColor = Color.FromArgb(229, 225, 226);
             dgvDonors.Location = new Point(30, 185);
