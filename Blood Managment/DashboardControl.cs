@@ -10,10 +10,20 @@ namespace Blood_Managment
     public partial class DashboardControl : UserControl
     {
         private readonly SemaphoreSlim refreshSemaphore = new(1, 1);
+        private readonly BindingSource priorityRequestsBindingSource = new();
 
         public DashboardControl()
         {
             InitializeComponent();
+
+            dgvPriorityRequests.AutoGenerateColumns = false;
+            colName.DataPropertyName = "PatientName";
+            colAge.DataPropertyName = "Hospital";
+            colBloodType.DataPropertyName = "BloodType";
+            colAmount.DataPropertyName = "UnitsRequired";
+            colStatus.DataPropertyName = "Status";
+            dgvPriorityRequests.DataSource = priorityRequestsBindingSource;
+            Disposed += (_, _) => priorityRequestsBindingSource.Dispose();
         }
 
         public void UpdateLowStockAlertCount(int count)
@@ -92,10 +102,7 @@ namespace Blood_Managment
                         }
                     }
 
-                    dgvPriorityRequests.DataSource = null;
-                    dgvPriorityRequests.Columns.Clear();
-                    dgvPriorityRequests.AutoGenerateColumns = true;
-                    dgvPriorityRequests.DataSource = dt;
+                    priorityRequestsBindingSource.DataSource = dt;
                 }
             }
             catch (SqlException ex)

@@ -15,6 +15,7 @@ internal sealed class HospitalTcpClient : IDisposable
     private int disposed;
 
     public event EventHandler<ConnectionStateChangedEventArgs>? ConnectionStateChanged;
+    public event EventHandler? NotificationReceived;
 
     public bool IsConnected => tcpClient?.Connected == true && connection != null;
 
@@ -148,6 +149,12 @@ internal sealed class HospitalTcpClient : IDisposable
                 if (message == null)
                 {
                     break;
+                }
+
+                if (message.Type == "Notification")
+                {
+                    NotificationReceived?.Invoke(this, EventArgs.Empty);
+                    continue;
                 }
 
                 if (message.RequestId != null && pendingRequests.TryGetValue(message.RequestId, out var completion))

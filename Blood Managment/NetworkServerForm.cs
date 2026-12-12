@@ -18,6 +18,7 @@ public sealed partial class NetworkServerForm : Form
 
         server.Log += Server_Log;
         server.ClientsChanged += Server_ClientsChanged;
+        server.BloodRequestProcessed += Server_BloodRequestProcessed;
 
         btnStart.Click += StartServer_Click;
         btnStop.Click += StopServer_Click;
@@ -163,6 +164,31 @@ public sealed partial class NetworkServerForm : Form
 
         if (lstLog.Items.Count > 0)
             lstLog.TopIndex = lstLog.Items.Count - 1;
+    }
+
+    public event EventHandler? BloodRequestProcessed;
+
+    private void Server_BloodRequestProcessed(object? sender, EventArgs e)
+    {
+        if (IsDisposed || !IsHandleCreated)
+            return;
+
+        if (InvokeRequired)
+        {
+            try
+            {
+                BeginInvoke(new Action(() => BloodRequestProcessed?.Invoke(this, EventArgs.Empty)));
+            }
+            catch (InvalidOperationException ex)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    "Could not post processed-request refresh: " + ex.Message);
+            }
+
+            return;
+        }
+
+        BloodRequestProcessed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Server_ClientsChanged(object? sender, EventArgs e)

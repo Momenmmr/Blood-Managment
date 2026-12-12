@@ -1,6 +1,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,6 +22,7 @@ namespace Blood_Managment
         private bool lowStockMonitorStopRequested;
 
         private int refreshRequestNumber;
+        private readonly BindingSource inventoryBindingSource = new();
 
         public event EventHandler<LowStockCountChangedEventArgs>? LowStockCountChanged;
         public event EventHandler<LowStockMonitorErrorEventArgs>? LowStockMonitorError;
@@ -28,6 +30,16 @@ namespace Blood_Managment
         public InventoryControl()
         {
             InitializeComponent();
+
+            dgvInventory.AutoGenerateColumns = false;
+            colBloodType.DataPropertyName = "BloodType";
+            colAvailableUnits.DataPropertyName = "AvailableUnits";
+            colReservedUnits.DataPropertyName = "ReservedUnits";
+            colTotalUnits.DataPropertyName = "TotalUnits";
+            colStatus.DataPropertyName = "Status";
+            dgvInventory.DataSource = inventoryBindingSource;
+            Disposed += (_, _) => inventoryBindingSource.Dispose();
+
             txtSearchInventory.TextChanged += txtSearchInventory_TextChanged;
         }
 
@@ -284,12 +296,18 @@ namespace Blood_Managment
                     return;
                 }
 
-                dgvInventory.Rows.Clear();
+                DataTable inventoryTable = new();
+                inventoryTable.Columns.Add("BloodType", typeof(string));
+                inventoryTable.Columns.Add("AvailableUnits", typeof(int));
+                inventoryTable.Columns.Add("ReservedUnits", typeof(int));
+                inventoryTable.Columns.Add("TotalUnits", typeof(int));
+                inventoryTable.Columns.Add("Status", typeof(string));
                 foreach (object[] inventoryRow in inventoryRows)
                 {
-                    dgvInventory.Rows.Add(inventoryRow);
+                    inventoryTable.Rows.Add(inventoryRow);
                 }
 
+                inventoryBindingSource.DataSource = inventoryTable;
                 lblTotalUnitsValue.Text = totalUnits.ToString();
                 lblAvailableUnitsValue.Text = availableUnits.ToString();
                 lblReservedUnitsValue.Text = reservedUnits.ToString();

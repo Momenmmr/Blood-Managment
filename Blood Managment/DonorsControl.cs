@@ -16,13 +16,24 @@ namespace Blood_Managment
     {
         private int refreshRequestNumber;
         private readonly object refreshSync = new();
+        private readonly BindingSource donorBindingSource = new();
         private CancellationTokenSource? activeRefreshCts;
 
         public event EventHandler? DonorDataChanged;
+        public event EventHandler? InventoryDataChanged;
 
         public DonorsControl()
         {
             InitializeComponent();
+
+            dgvDonors.AutoGenerateColumns = false;
+            colDonorId.DataPropertyName = "DonorID";
+            colDonorName.DataPropertyName = "DonorName";
+            colDonorAge.DataPropertyName = "Age";
+            colDonorBloodType.DataPropertyName = "BloodType";
+            colDonorPhone.DataPropertyName = "Phone";
+            colLastDonation.DataPropertyName = "LastDonation";
+            dgvDonors.DataSource = donorBindingSource;
 
             txtSearchDonors.TextChanged += txtSearchDonors_TextChanged;
             btnAddDonation.Click += btnAddDonation_Click;
@@ -33,6 +44,7 @@ namespace Blood_Managment
 
         private void DonorsControl_Disposed(object? sender, EventArgs e)
         {
+            donorBindingSource.Dispose();
             lock (refreshSync)
             {
                 activeRefreshCts?.Cancel();
@@ -174,43 +186,35 @@ namespace Blood_Managment
                     return;
                 }
 
-                List<object[]> previousRows = dgvDonors.Rows
-                    .Cast<DataGridViewRow>()
-                    .Where(row => !row.IsNewRow)
-                    .Select(row => row.Cells.Cast<DataGridViewCell>()
-                        .Select(cell => cell.Value ?? DBNull.Value)
-                        .ToArray())
-                    .ToList();
+                DataTable donorTable = new();
+                donorTable.Columns.Add("DonorID", typeof(string));
+                donorTable.Columns.Add("DonorName", typeof(string));
+                donorTable.Columns.Add("Age", typeof(string));
+                donorTable.Columns.Add("BloodType", typeof(string));
+                donorTable.Columns.Add("Phone", typeof(string));
+                donorTable.Columns.Add("LastDonation", typeof(string));
 
-                try
+                for (int index = 0; index < donorRows.Count; index++)
                 {
-                    dgvDonors.Rows.Clear();
-                    for (int index = 0; index < donorRows.Count; index++)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        dgvDonors.Rows.Add(donorRows[index]);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    donorTable.Rows.Add(donorRows[index]);
 
-                        if ((index + 1) % 100 == 0)
-                        {
-                            progress.Report(new DonorRefreshProgress(
-                                99,
-                                $"Displaying donors ({index + 1:N0} of {donorRows.Count:N0})..."));
-                            await Task.Yield();
-                        }
-                    }
-                }
-                catch
-                {
-                    dgvDonors.Rows.Clear();
-                    foreach (object[] previousRow in previousRows)
+                    if ((index + 1) % 100 == 0)
                     {
-                        dgvDonors.Rows.Add(previousRow);
+                        progress.Report(new DonorRefreshProgress(
+                            99,
+                            $"Preparing donor binding ({index + 1:N0} of {donorRows.Count:N0})..."));
+                        await Task.Yield();
                     }
-
-                    throw;
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
+                if (IsDisposed || requestNumber != refreshRequestNumber)
+                {
+                    return;
+                }
+
+                donorBindingSource.DataSource = donorTable;
                 progressBarDonors.Value = 100;
                 lblDonorRefreshStatus.Text = $"Loaded {donorRows.Count:N0} donors.";
             }
@@ -553,6 +557,11 @@ namespace Blood_Managment
                         await transaction.RollbackAsync();
                         throw;
                     }
+                }
+
+                if (status == "Completed")
+                {
+                    InventoryDataChanged?.Invoke(this, EventArgs.Empty);
                 }
 
                 MessageBox.Show(

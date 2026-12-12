@@ -23,6 +23,7 @@ namespace hospital_client
             dashboardPage1.ConnectRequested += DashboardPage_ConnectRequested;
             dashboardPage1.SetConnectionState("Disconnected");
             tcpClient.ConnectionStateChanged += TcpClient_ConnectionStateChanged;
+            tcpClient.NotificationReceived += TcpClient_NotificationReceived;
             requestBloodPage1.AttachTcpClient(tcpClient);
             requestBloodPage1.RequestSaved += RequestBloodPage_RequestSaved;
             Disposed += Mainform_Disposed;
@@ -68,6 +69,31 @@ namespace hospital_client
             }
 
             ApplyConnectionState(e.State);
+        }
+
+        private void TcpClient_NotificationReceived(object? sender, EventArgs e)
+        {
+            if (IsDisposed || !IsHandleCreated)
+            {
+                return;
+            }
+
+            if (InvokeRequired)
+            {
+                try
+                {
+                    BeginInvoke(new Action(() => _ = RefreshDashboardAsync()));
+                }
+                catch (InvalidOperationException ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        "Could not post Hospital Client dashboard refresh: " + ex.Message);
+                }
+
+                return;
+            }
+
+            _ = RefreshDashboardAsync();
         }
 
         private void ApplyConnectionState(string state)

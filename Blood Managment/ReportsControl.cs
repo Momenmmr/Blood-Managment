@@ -92,6 +92,11 @@ namespace Blood_Managment
             _ = RefreshLatestAsync(true);
         }
 
+        public Task<BloodBankReportData?> RefreshDataAsync()
+        {
+            return RefreshLatestAsync(true);
+        }
+
         public void DeactivatePage()
         {
             if (!isActive)

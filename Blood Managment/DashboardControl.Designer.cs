@@ -80,14 +80,14 @@
             // 
             // colName
             // 
-            colName.HeaderText = "Name";
+            colName.HeaderText = "Patient Name";
             colName.MinimumWidth = 6;
             colName.Name = "colName";
             colName.ReadOnly = true;
             // 
             // colAge
             // 
-            colAge.HeaderText = "Age";
+            colAge.HeaderText = "Hospital";
             colAge.MinimumWidth = 6;
             colAge.Name = "colAge";
             colAge.ReadOnly = true;
@@ -101,7 +101,7 @@
             // 
             // colAmount
             // 
-            colAmount.HeaderText = "Amount";
+            colAmount.HeaderText = "Units";
             colAmount.MinimumWidth = 6;
             colAmount.Name = "colAmount";
             colAmount.ReadOnly = true;

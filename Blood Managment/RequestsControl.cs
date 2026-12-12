@@ -12,12 +12,25 @@ namespace Blood_Managment
     public partial class RequestsControl : UserControl
     {
         private int refreshRequestNumber;
+        private readonly BindingSource requestBindingSource = new();
 
         public event EventHandler? RequestDataChanged;
 
         public RequestsControl()
         {
             InitializeComponent();
+
+            dgvRequests.AutoGenerateColumns = false;
+            colRequestId.DataPropertyName = "RequestID";
+            colPatientName.DataPropertyName = "PatientName";
+            colHospital.DataPropertyName = "Hospital";
+            colRequestBloodType.DataPropertyName = "BloodType";
+            colUnitsRequired.DataPropertyName = "UnitsRequired";
+            colRequestDate.DataPropertyName = "RequestDate";
+            colPriority.DataPropertyName = "Priority";
+            colRequestStatus.DataPropertyName = "Status";
+            dgvRequests.DataSource = requestBindingSource;
+            Disposed += (_, _) => requestBindingSource.Dispose();
 
             txtSearchRequests.TextChanged += FiltersChanged;
             cmbBloodType.SelectedIndexChanged += FiltersChanged;
@@ -36,7 +49,15 @@ namespace Blood_Managment
 
             try
             {
-                List<object[]> requestRows = new();
+                DataTable requestTable = new();
+                requestTable.Columns.Add("RequestID", typeof(int));
+                requestTable.Columns.Add("PatientName", typeof(string));
+                requestTable.Columns.Add("Hospital", typeof(string));
+                requestTable.Columns.Add("BloodType", typeof(string));
+                requestTable.Columns.Add("UnitsRequired", typeof(int));
+                requestTable.Columns.Add("RequestDate", typeof(string));
+                requestTable.Columns.Add("Priority", typeof(string));
+                requestTable.Columns.Add("Status", typeof(string));
                 string search = txtSearchRequests.Text.Trim();
                 string bloodType = cmbBloodType.SelectedItem?.ToString() ?? "All";
                 string status = cmbStatus.SelectedItem?.ToString() ?? "All";
@@ -70,17 +91,15 @@ namespace Blood_Managment
                     {
                         while (await reader.ReadAsync())
                         {
-                            requestRows.Add(new object[]
-                            {
-                                reader["RequestID"],
+                            requestTable.Rows.Add(
+                                reader.GetInt32(reader.GetOrdinal("RequestID")),
                                 reader["PatientName"],
                                 reader["Hospital"],
                                 reader["BloodType"],
-                                reader["UnitsRequired"],
+                                reader.GetInt32(reader.GetOrdinal("UnitsRequired")),
                                 Convert.ToDateTime(reader["RequestDate"]).ToString("yyyy-MM-dd"),
                                 reader["Priority"],
-                                reader["Status"]
-                            });
+                                reader["Status"]);
                         }
                     }
                 }
@@ -95,11 +114,7 @@ namespace Blood_Managment
                 lblApprovedRequestsValue.Text = approved;
                 lblUrgentRequestsValue.Text = urgent;
 
-                dgvRequests.Rows.Clear();
-                foreach (object[] requestRow in requestRows)
-                {
-                    dgvRequests.Rows.Add(requestRow);
-                }
+                requestBindingSource.DataSource = requestTable;
             }
             catch (SqlException ex)
             {

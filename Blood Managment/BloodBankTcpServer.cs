@@ -29,6 +29,7 @@ public sealed class BloodBankTcpServer
 
     public event EventHandler<ServerLogEventArgs>? Log;
     public event EventHandler? ClientsChanged;
+    public event EventHandler? BloodRequestProcessed;
 
     public bool IsRunning
     {
@@ -461,6 +462,11 @@ public sealed class BloodBankTcpServer
                 entry.Completion.TrySetException(ex);
                 _ = entry.Completion.Task.Exception;
                 throw;
+            }
+
+            if (response.Success == true)
+            {
+                BloodRequestProcessed?.Invoke(this, EventArgs.Empty);
             }
 
             WriteLog($"Blood request {response.Status} for {hospital}: {bloodType}, {unitsRequired} unit(s), ID {response.GeneratedRequestId}.");

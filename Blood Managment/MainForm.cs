@@ -27,6 +27,7 @@ namespace Blood_Managment
                 Dock = DockStyle.Fill
             };
             donorsControl.DonorDataChanged += DonorsControl_DonorDataChanged;
+            donorsControl.InventoryDataChanged += DonorsControl_InventoryDataChanged;
 
             inventoryControl = new InventoryControl
             {
@@ -122,6 +123,7 @@ namespace Blood_Managment
             }
 
             networkServerForm = new NetworkServerForm();
+            networkServerForm.BloodRequestProcessed += NetworkServerForm_BloodRequestProcessed;
 
             networkServerForm.FormClosed += (_, _) =>
             {
@@ -169,11 +171,28 @@ namespace Blood_Managment
         private async void DonorsControl_DonorDataChanged(object? sender, EventArgs e)
         {
             await dashboardControl.RefreshDashboardAsync();
+            await reportsControl.RefreshDataAsync();
+        }
+
+        private async void DonorsControl_InventoryDataChanged(object? sender, EventArgs e)
+        {
+            await inventoryControl.RefreshInventoryAsync();
+            await dashboardControl.RefreshDashboardAsync();
+            await reportsControl.RefreshDataAsync();
+        }
+
+        private async void NetworkServerForm_BloodRequestProcessed(object? sender, EventArgs e)
+        {
+            await requestsControl.RefreshRequestsAsync();
+            await inventoryControl.RefreshInventoryAsync();
+            await dashboardControl.RefreshDashboardAsync();
+            await reportsControl.RefreshDataAsync();
         }
 
         private async void RequestsControl_RequestDataChanged(object? sender, EventArgs e)
         {
             await dashboardControl.RefreshDashboardAsync();
+            await reportsControl.RefreshDataAsync();
         }
 
         private void InventoryControl_LowStockCountChanged(
