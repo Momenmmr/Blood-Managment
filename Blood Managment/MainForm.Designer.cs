@@ -29,10 +29,11 @@ namespace Blood_Managment
             label3 = new Label();
             label1 = new Label();
             pnlContent = new Panel();
-
             panel1.SuspendLayout();
             SuspendLayout();
-
+            // 
+            // panel1
+            // 
             panel1.AccessibleName = "pnlSidebar";
             panel1.BackColor = Color.FromArgb(116, 27, 37);
             panel1.Controls.Add(btnReports);
@@ -51,7 +52,9 @@ namespace Blood_Managment
             panel1.Name = "panel1";
             panel1.Size = new Size(210, 703);
             panel1.TabIndex = 0;
-
+            // 
+            // btnReports
+            // 
             btnReports.AccessibleName = "btnReports";
             btnReports.BackColor = Color.FromArgb(165, 42, 50);
             btnReports.Cursor = Cursors.Hand;
@@ -68,7 +71,9 @@ namespace Blood_Managment
             btnReports.Text = "▤  Reports";
             btnReports.TextAlign = ContentAlignment.MiddleLeft;
             btnReports.UseVisualStyleBackColor = false;
-
+            // 
+            // btnNetworkServer
+            // 
             btnNetworkServer.AccessibleName = "btnNetworkServer";
             btnNetworkServer.BackColor = Color.FromArgb(165, 42, 50);
             btnNetworkServer.Cursor = Cursors.Hand;
@@ -85,7 +90,9 @@ namespace Blood_Managment
             btnNetworkServer.Text = "Network Server";
             btnNetworkServer.TextAlign = ContentAlignment.MiddleLeft;
             btnNetworkServer.UseVisualStyleBackColor = false;
-
+            // 
+            // button1
+            // 
             button1.AccessibleName = "btnDashboard";
             button1.BackColor = Color.FromArgb(165, 42, 50);
             button1.Cursor = Cursors.Hand;
@@ -102,7 +109,9 @@ namespace Blood_Managment
             button1.Text = "⌂   Dashboard";
             button1.TextAlign = ContentAlignment.MiddleLeft;
             button1.UseVisualStyleBackColor = false;
-
+            // 
+            // button2
+            // 
             button2.AccessibleName = "btnRequests";
             button2.BackColor = Color.FromArgb(165, 42, 50);
             button2.Cursor = Cursors.Hand;
@@ -119,7 +128,9 @@ namespace Blood_Managment
             button2.Text = "▣ Requests";
             button2.TextAlign = ContentAlignment.MiddleLeft;
             button2.UseVisualStyleBackColor = false;
-
+            // 
+            // button3
+            // 
             button3.AccessibleName = "btnInventory";
             button3.BackColor = Color.FromArgb(165, 42, 50);
             button3.Cursor = Cursors.Hand;
@@ -136,7 +147,9 @@ namespace Blood_Managment
             button3.Text = "▤ Inventory";
             button3.TextAlign = ContentAlignment.MiddleLeft;
             button3.UseVisualStyleBackColor = false;
-
+            // 
+            // button4
+            // 
             button4.AccessibleName = "btnDonors";
             button4.BackColor = Color.FromArgb(165, 42, 50);
             button4.Cursor = Cursors.Hand;
@@ -153,14 +166,18 @@ namespace Blood_Managment
             button4.Text = "♙ Donors";
             button4.TextAlign = ContentAlignment.MiddleLeft;
             button4.UseVisualStyleBackColor = false;
-
+            // 
+            // panel2
+            // 
             panel2.AccessibleName = "pnlDivider";
             panel2.BackColor = Color.FromArgb(168, 91, 98);
             panel2.Location = new Point(13, 122);
             panel2.Name = "panel2";
             panel2.Size = new Size(180, 1);
             panel2.TabIndex = 2;
-
+            // 
+            // label2
+            // 
             label2.AccessibleName = "lblTitle";
             label2.BackColor = Color.Transparent;
             label2.Font = new Font("Segoe UI", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -171,7 +188,9 @@ namespace Blood_Managment
             label2.TabIndex = 1;
             label2.Text = "Blood Bank";
             label2.TextAlign = ContentAlignment.MiddleCenter;
-
+            // 
+            // label3
+            // 
             label3.AccessibleName = "lblSubtitle";
             label3.BackColor = Color.Transparent;
             label3.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -181,7 +200,9 @@ namespace Blood_Managment
             label3.Size = new Size(153, 25);
             label3.TabIndex = 1;
             label3.Text = "Management System";
-
+            // 
+            // label1
+            // 
             label1.AccessibleName = "lblLogo";
             label1.BackColor = Color.Transparent;
             label1.Font = new Font("Segoe UI", 28.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -192,7 +213,9 @@ namespace Blood_Managment
             label1.TabIndex = 0;
             label1.Text = "\U0001fa78";
             label1.TextAlign = ContentAlignment.MiddleCenter;
-
+            // 
+            // pnlContent
+            // 
             pnlContent.AccessibleName = "";
             pnlContent.BackColor = Color.FromArgb(244, 243, 244);
             pnlContent.Dock = DockStyle.Fill;
@@ -201,7 +224,9 @@ namespace Blood_Managment
             pnlContent.Size = new Size(972, 703);
             pnlContent.TabIndex = 5;
             pnlContent.Paint += pnlContent_Paint;
-
+            // 
+            // MainForm
+            // 
             AccessibleName = "MainForm";
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -213,7 +238,6 @@ namespace Blood_Managment
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Blood Bank Management System";
             Load += MainForm_Load;
-
             panel1.ResumeLayout(false);
             ResumeLayout(false);
         }
