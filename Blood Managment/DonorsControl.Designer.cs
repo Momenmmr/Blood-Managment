@@ -208,7 +208,7 @@
             // btnEditDonor
             // 
             btnEditDonor.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnEditDonor.BackColor = Color.FromArgb(24, 48, 71);
+            btnEditDonor.BackColor = Color.FromArgb(165, 42, 50);
             btnEditDonor.Cursor = Cursors.Hand;
             btnEditDonor.Enabled = false;
             btnEditDonor.FlatAppearance.BorderSize = 0;

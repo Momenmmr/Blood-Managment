@@ -305,7 +305,7 @@ namespace Blood_Managment
             // btnEditRequest
             // 
             btnEditRequest.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnEditRequest.BackColor = Color.FromArgb(24, 48, 71);
+            btnEditRequest.BackColor = Color.FromArgb(165, 42, 50);
             btnEditRequest.Cursor = Cursors.Hand;
             btnEditRequest.Enabled = false;
             btnEditRequest.FlatAppearance.BorderSize = 0;
