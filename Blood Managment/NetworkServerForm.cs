@@ -214,4 +214,9 @@ public sealed partial class NetworkServerForm : Form
     {
 
     }
+
+    private void NetworkServerForm_Load(object sender, EventArgs e)
+    {
+
+    }
 }

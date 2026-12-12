@@ -98,5 +98,10 @@ namespace hospital_client
                 }
             }
         }
+
+        private void requestBloodPage_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

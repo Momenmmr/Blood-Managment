@@ -43,7 +43,7 @@ namespace hospital_client
             lblTitle.ForeColor = Color.FromArgb(23, 44, 69);
             lblTitle.Location = new Point(24, 18);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(291, 50);
+            lblTitle.Size = new Size(363, 50);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "New Blood Request";
             // 
@@ -54,7 +54,7 @@ namespace hospital_client
             lblSubtitle.ForeColor = Color.FromArgb(103, 120, 145);
             lblSubtitle.Location = new Point(26, 72);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(302, 23);
+            lblSubtitle.Size = new Size(306, 23);
             lblSubtitle.TabIndex = 1;
             lblSubtitle.Text = "Enter the details of the required blood.";
             // 
@@ -117,7 +117,7 @@ namespace hospital_client
             lblPriority.ForeColor = Color.FromArgb(85, 101, 125);
             lblPriority.Location = new Point(16, 372);
             lblPriority.Name = "lblPriority";
-            lblPriority.Size = new Size(64, 23);
+            lblPriority.Size = new Size(70, 23);
             lblPriority.TabIndex = 11;
             lblPriority.Text = "Priority";
             // 
@@ -140,7 +140,7 @@ namespace hospital_client
             lblUnits.ForeColor = Color.FromArgb(85, 101, 125);
             lblUnits.Location = new Point(16, 307);
             lblUnits.Name = "lblUnits";
-            lblUnits.Size = new Size(118, 23);
+            lblUnits.Size = new Size(129, 23);
             lblUnits.TabIndex = 9;
             lblUnits.Text = "Units Required";
             // 
@@ -163,7 +163,7 @@ namespace hospital_client
             lblBloodType.ForeColor = Color.FromArgb(85, 101, 125);
             lblBloodType.Location = new Point(16, 242);
             lblBloodType.Name = "lblBloodType";
-            lblBloodType.Size = new Size(86, 23);
+            lblBloodType.Size = new Size(100, 23);
             lblBloodType.TabIndex = 7;
             lblBloodType.Text = "Blood Type";
             // 
@@ -193,7 +193,7 @@ namespace hospital_client
             lblHospitalName.ForeColor = Color.FromArgb(85, 101, 125);
             lblHospitalName.Location = new Point(16, 127);
             lblHospitalName.Name = "lblHospitalName";
-            lblHospitalName.Size = new Size(113, 23);
+            lblHospitalName.Size = new Size(129, 23);
             lblHospitalName.TabIndex = 4;
             lblHospitalName.Text = "Hospital Name";
             // 
@@ -214,7 +214,7 @@ namespace hospital_client
             lblPatientName.ForeColor = Color.FromArgb(85, 101, 125);
             lblPatientName.Location = new Point(16, 58);
             lblPatientName.Name = "lblPatientName";
-            lblPatientName.Size = new Size(105, 23);
+            lblPatientName.Size = new Size(119, 23);
             lblPatientName.TabIndex = 2;
             lblPatientName.Text = "Patient Name";
             // 
@@ -225,7 +225,7 @@ namespace hospital_client
             lblRequirements.ForeColor = Color.FromArgb(23, 44, 69);
             lblRequirements.Location = new Point(16, 208);
             lblRequirements.Name = "lblRequirements";
-            lblRequirements.Size = new Size(142, 25);
+            lblRequirements.Size = new Size(193, 25);
             lblRequirements.TabIndex = 1;
             lblRequirements.Text = "Blood Requirements";
             // 
@@ -236,7 +236,7 @@ namespace hospital_client
             lblPatientInformation.ForeColor = Color.FromArgb(23, 44, 69);
             lblPatientInformation.Location = new Point(16, 18);
             lblPatientInformation.Name = "lblPatientInformation";
-            lblPatientInformation.Size = new Size(166, 25);
+            lblPatientInformation.Size = new Size(188, 25);
             lblPatientInformation.TabIndex = 0;
             lblPatientInformation.Text = "Patient Information";
             // 
@@ -251,6 +251,7 @@ namespace hospital_client
             Name = "requestBloodPage";
             Padding = new Padding(0, 0, 16, 16);
             Size = new Size(902, 620);
+            Load += requestBloodPage_Load;
             pnlForm.ResumeLayout(false);
             pnlForm.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudUnits).EndInit();

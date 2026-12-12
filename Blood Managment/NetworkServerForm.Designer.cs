@@ -239,6 +239,7 @@ partial class NetworkServerForm
         Name = "NetworkServerForm";
         StartPosition = FormStartPosition.CenterParent;
         Text = "Blood Bank Network Server";
+        Load += NetworkServerForm_Load;
         root.ResumeLayout(false);
         toolbar.ResumeLayout(false);
         toolbar.PerformLayout();
