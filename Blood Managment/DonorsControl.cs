@@ -18,6 +18,8 @@ namespace Blood_Managment
         private readonly object refreshSync = new();
         private CancellationTokenSource? activeRefreshCts;
 
+        public event EventHandler? DonorDataChanged;
+
         public DonorsControl()
         {
             InitializeComponent();
@@ -364,6 +366,7 @@ namespace Blood_Managment
                     }
                 }
 
+                DonorDataChanged?.Invoke(this, EventArgs.Empty);
                 MessageBox.Show(
                     "Donor registered successfully.",
                     "Success",
@@ -580,6 +583,425 @@ namespace Blood_Managment
                 }
             }
         }
+
+        private string? GetSelectedDonorId()
+        {
+            if (dgvDonors.SelectedRows.Count != 1)
+            {
+                return null;
+            }
+
+            DataGridViewRow row = dgvDonors.SelectedRows[0];
+            if (row.IsNewRow || row.Cells["colDonorId"].Value is not string donorId ||
+                string.IsNullOrWhiteSpace(donorId))
+            {
+                return null;
+            }
+
+            return donorId;
+        }
+
+        private void dgvDonors_SelectionChanged(object? sender, EventArgs e)
+        {
+            bool hasValidSelection = GetSelectedDonorId() is not null;
+            btnEditDonor.Enabled = hasValidSelection;
+            btnDeleteDonor.Enabled = hasValidSelection;
+        }
+
+        private async void btnEditDonor_Click(object? sender, EventArgs e)
+        {
+            string? donorId = GetSelectedDonorId();
+            if (donorId is null)
+            {
+                MessageBox.Show(
+                    this,
+                    "Select a donor before editing.",
+                    "No Donor Selected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            btnEditDonor.Enabled = false;
+            btnDeleteDonor.Enabled = false;
+
+            try
+            {
+                DonorDetails? donor = await LoadDonorAsync(donorId);
+                if (donor is null)
+                {
+                    MessageBox.Show(
+                        this,
+                        "The selected donor no longer exists. Refresh the donor list and try again.",
+                        "Donor Not Found",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    await RefreshDonorsAsync();
+                    return;
+                }
+
+                using Form dialog = CreateEditDonorDialog(donor);
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                TextBox nameTextBox = (TextBox)dialog.Controls["donorNameTextBox"]!;
+                NumericUpDown ageNumericUpDown =
+                    (NumericUpDown)dialog.Controls["ageNumericUpDown"]!;
+                ComboBox bloodTypeComboBox =
+                    (ComboBox)dialog.Controls["bloodTypeComboBox"]!;
+                TextBox phoneTextBox = (TextBox)dialog.Controls["phoneTextBox"]!;
+                string donorName = nameTextBox.Text.Trim();
+                string phone = phoneTextBox.Text.Trim();
+
+                using SqlConnection connection = DatabaseConnection.GetConnection();
+                await connection.OpenAsync();
+                const string query = @"
+                    UPDATE Donors
+                    SET DonorName = @DonorName,
+                        Age = @Age,
+                        BloodType = @BloodType,
+                        Phone = @Phone
+                    WHERE DonorID = @DonorID";
+
+                using SqlCommand command = new(query, connection);
+                command.Parameters.Add("@DonorName", SqlDbType.NVarChar, 100).Value = donorName;
+                command.Parameters.Add("@Age", SqlDbType.Int).Value = (int)ageNumericUpDown.Value;
+                command.Parameters.Add("@BloodType", SqlDbType.NVarChar, 3).Value = bloodTypeComboBox.Text;
+                command.Parameters.Add("@Phone", SqlDbType.NVarChar, 20).Value = phone;
+                command.Parameters.Add("@DonorID", SqlDbType.NVarChar, 20).Value = donorId;
+
+                int rowsAffected = await command.ExecuteNonQueryAsync();
+                if (rowsAffected == 0)
+                {
+                    MessageBox.Show(
+                        this,
+                        "The selected donor no longer exists. No changes were saved.",
+                        "Donor Not Found",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    await RefreshDonorsAsync();
+                    return;
+                }
+
+                if (rowsAffected != 1)
+                {
+                    throw new InvalidOperationException(
+                        "The donor update affected an unexpected number of records.");
+                }
+
+                DonorDataChanged?.Invoke(this, EventArgs.Empty);
+                MessageBox.Show(
+                    this,
+                    "Donor information updated successfully.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                await RefreshDonorsAsync();
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "Database error: " + ex.Message,
+                    "Database Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "Could not update donor: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    dgvDonors_SelectionChanged(this, EventArgs.Empty);
+                }
+            }
+        }
+
+        private async void btnDeleteDonor_Click(object? sender, EventArgs e)
+        {
+            string? donorId = GetSelectedDonorId();
+            if (donorId is null)
+            {
+                MessageBox.Show(
+                    this,
+                    "Select a donor before deleting.",
+                    "No Donor Selected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            btnEditDonor.Enabled = false;
+            btnDeleteDonor.Enabled = false;
+
+            try
+            {
+                DonorDetails? donor = await LoadDonorAsync(donorId);
+                if (donor is null)
+                {
+                    MessageBox.Show(
+                        this,
+                        "The selected donor no longer exists. Refresh the donor list and try again.",
+                        "Donor Not Found",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    await RefreshDonorsAsync();
+                    return;
+                }
+
+                DialogResult confirmation = MessageBox.Show(
+                    FindForm(),
+                    $"Delete donor {donor.DonorName} (ID: {donor.DonorId})? This cannot be undone.",
+                    "Confirm Donor Deletion",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2);
+                if (confirmation != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                using SqlConnection connection = DatabaseConnection.GetConnection();
+                await connection.OpenAsync();
+                using SqlTransaction transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted);
+
+                try
+                {
+                    const string lockDonorQuery = @"
+                        SELECT DonorName
+                        FROM Donors WITH (UPDLOCK, HOLDLOCK)
+                        WHERE DonorID = @DonorID";
+                    string? currentDonorName;
+                    using (SqlCommand donorCommand = new(lockDonorQuery, connection, transaction))
+                    {
+                        donorCommand.Parameters.Add("@DonorID", SqlDbType.NVarChar, 20).Value = donorId;
+                        currentDonorName = await donorCommand.ExecuteScalarAsync() as string;
+                    }
+
+                    if (currentDonorName is null)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show(
+                            this,
+                            "The selected donor no longer exists. No record was deleted.",
+                            "Donor Not Found",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        await RefreshDonorsAsync();
+                        return;
+                    }
+
+                    const string relatedDonationsQuery =
+                        "SELECT COUNT_BIG(*) FROM Donations WHERE DonorID = @DonorID";
+                    long donationCount;
+                    using (SqlCommand donationsCommand =
+                        new(relatedDonationsQuery, connection, transaction))
+                    {
+                        donationsCommand.Parameters.Add("@DonorID", SqlDbType.NVarChar, 20).Value = donorId;
+                        donationCount = Convert.ToInt64(
+                            await donationsCommand.ExecuteScalarAsync());
+                    }
+
+                    if (donationCount > 0)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show(
+                            this,
+                            $"{currentDonorName} (ID: {donorId}) has {donationCount:N0} donation record(s). The donor cannot be deleted because donation history must be preserved.",
+                            "Donor Has Donation History",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    using SqlCommand deleteCommand = new(
+                        "DELETE FROM Donors WHERE DonorID = @DonorID",
+                        connection,
+                        transaction);
+                    deleteCommand.Parameters.Add("@DonorID", SqlDbType.NVarChar, 20).Value = donorId;
+                    int rowsAffected = await deleteCommand.ExecuteNonQueryAsync();
+                    if (rowsAffected != 1)
+                    {
+                        transaction.Rollback();
+                        if (rowsAffected == 0)
+                        {
+                            MessageBox.Show(
+                                this,
+                                "The selected donor no longer exists. No record was deleted.",
+                                "Donor Not Found",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+                            await RefreshDonorsAsync();
+                            return;
+                        }
+
+                        throw new InvalidOperationException(
+                            "The donor deletion affected an unexpected number of records.");
+                    }
+
+                    transaction.Commit();
+                }
+                catch
+                {
+                    if (transaction.Connection is not null)
+                    {
+                        transaction.Rollback();
+                    }
+
+                    throw;
+                }
+
+                DonorDataChanged?.Invoke(this, EventArgs.Empty);
+                MessageBox.Show(
+                    this,
+                    "Donor deleted successfully.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                await RefreshDonorsAsync();
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                MessageBox.Show(
+                    this,
+                    "This donor has related records and cannot be deleted. No related history was removed.",
+                    "Deletion Not Allowed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "Database error: " + ex.Message,
+                    "Database Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    this,
+                    "Could not delete donor: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    dgvDonors_SelectionChanged(this, EventArgs.Empty);
+                }
+            }
+        }
+
+        private async Task<DonorDetails?> LoadDonorAsync(string donorId)
+        {
+            using SqlConnection connection = DatabaseConnection.GetConnection();
+            await connection.OpenAsync();
+            const string query = @"
+                SELECT DonorID, DonorName, Age, BloodType, Phone
+                FROM Donors
+                WHERE DonorID = @DonorID";
+
+            using SqlCommand command = new(query, connection);
+            command.Parameters.Add("@DonorID", SqlDbType.NVarChar, 20).Value = donorId;
+            using SqlDataReader reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync())
+            {
+                return null;
+            }
+
+            return new DonorDetails(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetInt32(2),
+                reader.GetString(3),
+                reader.IsDBNull(4) ? string.Empty : reader.GetString(4));
+        }
+
+        private static Form CreateEditDonorDialog(DonorDetails donor)
+        {
+            Form dialog = CreateDialog("Edit Donor", 430, 360);
+            TextBox idTextBox = CreateTextBox("donorIdTextBox", 25, 45, 175);
+            idTextBox.Text = donor.DonorId;
+            idTextBox.ReadOnly = true;
+
+            TextBox nameTextBox = CreateTextBox("donorNameTextBox", 220, 45, 175);
+            nameTextBox.MaxLength = 100;
+            nameTextBox.Text = donor.DonorName;
+
+            NumericUpDown ageNumericUpDown = new()
+            {
+                Name = "ageNumericUpDown",
+                Location = new Point(25, 115),
+                Size = new Size(175, 30),
+                Minimum = Math.Min(1, donor.Age),
+                Maximum = Math.Max(120, donor.Age),
+                Value = donor.Age,
+                Font = new Font("Segoe UI", 10F)
+            };
+
+            ComboBox bloodTypeComboBox = CreateComboBox(
+                "bloodTypeComboBox",
+                220,
+                115,
+                new[] { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" });
+            bloodTypeComboBox.SelectedItem = donor.BloodType;
+
+            TextBox phoneTextBox = CreateTextBox("phoneTextBox", 25, 185, 175);
+            phoneTextBox.MaxLength = 20;
+            phoneTextBox.Text = donor.Phone;
+            Button saveButton = CreateSaveButton("Save Changes", 220, 250);
+
+            dialog.Controls.AddRange(new Control[]
+            {
+                CreateLabel("Donor ID", 25, 20), idTextBox,
+                CreateLabel("Donor Name", 220, 20), nameTextBox,
+                CreateLabel("Age", 25, 90), ageNumericUpDown,
+                CreateLabel("Blood Type", 220, 90), bloodTypeComboBox,
+                CreateLabel("Phone", 25, 160), phoneTextBox,
+                saveButton
+            });
+
+            saveButton.Click += (_, _) =>
+            {
+                if (string.IsNullOrWhiteSpace(nameTextBox.Text) ||
+                    string.IsNullOrWhiteSpace(phoneTextBox.Text) ||
+                    ageNumericUpDown.Value < 1 ||
+                    ageNumericUpDown.Value > 120 ||
+                    bloodTypeComboBox.SelectedIndex < 0)
+                {
+                    MessageBox.Show(
+                        dialog,
+                        "Enter a donor name and phone, an age from 1 to 120, and a supported blood type.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    dialog.DialogResult = DialogResult.None;
+                }
+            };
+
+            return dialog;
+        }
+
+        private sealed record DonorDetails(
+            string DonorId,
+            string DonorName,
+            int Age,
+            string BloodType,
+            string Phone);
 
         private Form CreateDonorDialog()
         {

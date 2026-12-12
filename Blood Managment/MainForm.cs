@@ -26,6 +26,7 @@ namespace Blood_Managment
             {
                 Dock = DockStyle.Fill
             };
+            donorsControl.DonorDataChanged += DonorsControl_DonorDataChanged;
 
             inventoryControl = new InventoryControl
             {
@@ -36,6 +37,7 @@ namespace Blood_Managment
             {
                 Dock = DockStyle.Fill
             };
+            requestsControl.RequestDataChanged += RequestsControl_RequestDataChanged;
 
             reportsControl = new ReportsControl
             {
@@ -162,6 +164,16 @@ namespace Blood_Managment
 
             closingAfterServerShutdown = true;
             Close();
+        }
+
+        private async void DonorsControl_DonorDataChanged(object? sender, EventArgs e)
+        {
+            await dashboardControl.RefreshDashboardAsync();
+        }
+
+        private async void RequestsControl_RequestDataChanged(object? sender, EventArgs e)
+        {
+            await dashboardControl.RefreshDashboardAsync();
         }
 
         private void InventoryControl_LowStockCountChanged(

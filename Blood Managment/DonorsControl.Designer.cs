@@ -43,6 +43,8 @@
             colLastDonation = new DataGridViewTextBoxColumn();
             btnAddDonation = new Button();
             btnRecordDonation = new Button();
+            btnEditDonor = new Button();
+            btnDeleteDonor = new Button();
             progressBarDonors = new ProgressBar();
             lblDonorRefreshStatus = new Label();
             btnCancelRefresh = new Button();
@@ -125,6 +127,7 @@
             dgvDonors.Size = new Size(960, 350);
             dgvDonors.TabIndex = 4;
             dgvDonors.CellContentClick += dgvDonors_CellContentClick;
+            dgvDonors.SelectionChanged += dgvDonors_SelectionChanged;
             // 
             // colDonorId
             // 
@@ -202,6 +205,44 @@
             btnRecordDonation.Text = "Record Donation";
             btnRecordDonation.UseVisualStyleBackColor = false;
             // 
+            // btnEditDonor
+            // 
+            btnEditDonor.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnEditDonor.BackColor = Color.FromArgb(24, 48, 71);
+            btnEditDonor.Cursor = Cursors.Hand;
+            btnEditDonor.Enabled = false;
+            btnEditDonor.FlatAppearance.BorderSize = 0;
+            btnEditDonor.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 65, 91);
+            btnEditDonor.FlatStyle = FlatStyle.Flat;
+            btnEditDonor.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnEditDonor.ForeColor = Color.White;
+            btnEditDonor.Location = new Point(500, 134);
+            btnEditDonor.Name = "btnEditDonor";
+            btnEditDonor.Size = new Size(78, 42);
+            btnEditDonor.TabIndex = 10;
+            btnEditDonor.Text = "Edit";
+            btnEditDonor.UseVisualStyleBackColor = false;
+            btnEditDonor.Click += btnEditDonor_Click;
+            // 
+            // btnDeleteDonor
+            // 
+            btnDeleteDonor.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnDeleteDonor.BackColor = Color.FromArgb(165, 42, 50);
+            btnDeleteDonor.Cursor = Cursors.Hand;
+            btnDeleteDonor.Enabled = false;
+            btnDeleteDonor.FlatAppearance.BorderSize = 0;
+            btnDeleteDonor.FlatAppearance.MouseOverBackColor = Color.FromArgb(116, 27, 37);
+            btnDeleteDonor.FlatStyle = FlatStyle.Flat;
+            btnDeleteDonor.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnDeleteDonor.ForeColor = Color.White;
+            btnDeleteDonor.Location = new Point(585, 134);
+            btnDeleteDonor.Name = "btnDeleteDonor";
+            btnDeleteDonor.Size = new Size(78, 42);
+            btnDeleteDonor.TabIndex = 11;
+            btnDeleteDonor.Text = "Delete";
+            btnDeleteDonor.UseVisualStyleBackColor = false;
+            btnDeleteDonor.Click += btnDeleteDonor_Click;
+            // 
             // progressBarDonors
             // 
             progressBarDonors.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
@@ -249,6 +290,8 @@
             Controls.Add(btnCancelRefresh);
             Controls.Add(lblDonorRefreshStatus);
             Controls.Add(progressBarDonors);
+            Controls.Add(btnDeleteDonor);
+            Controls.Add(btnEditDonor);
             Controls.Add(btnRecordDonation);
             Controls.Add(btnAddDonation);
             Controls.Add(dgvDonors);
@@ -277,6 +320,8 @@
         private DataGridViewTextBoxColumn colLastDonation;
         private Button btnAddDonation;
         private Button btnRecordDonation;
+        private Button btnEditDonor;
+        private Button btnDeleteDonor;
         private ProgressBar progressBarDonors;
         private Label lblDonorRefreshStatus;
         private Button btnCancelRefresh;

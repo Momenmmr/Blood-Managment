@@ -42,6 +42,8 @@ namespace Blood_Managment
             cmbBloodType = new ComboBox();
             cmbStatus = new ComboBox();
             btnNewRequest = new Button();
+            btnEditRequest = new Button();
+            btnDeleteRequest = new Button();
             dgvRequests = new DataGridView();
             colRequestId = new DataGridViewTextBoxColumn();
             colPatientName = new DataGridViewTextBoxColumn();
@@ -277,7 +279,7 @@ namespace Blood_Managment
             // 
             cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStatus.Font = new Font("Segoe UI", 10F);
-            cmbStatus.Items.AddRange(new object[] { "All", "Pending", "Approved", "Fulfilled", "Rejected" });
+            cmbStatus.Items.AddRange(new object[] { "All", "Pending", "Approved", "Fulfilled", "Declined", "Rejected" });
             cmbStatus.Location = new Point(435, 255);
             cmbStatus.Name = "cmbStatus";
             cmbStatus.Size = new Size(145, 31);
@@ -293,12 +295,50 @@ namespace Blood_Managment
             btnNewRequest.FlatStyle = FlatStyle.Flat;
             btnNewRequest.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnNewRequest.ForeColor = Color.White;
-            btnNewRequest.Location = new Point(830, 255);
+            btnNewRequest.Location = new Point(820, 255);
             btnNewRequest.Name = "btnNewRequest";
-            btnNewRequest.Size = new Size(160, 42);
+            btnNewRequest.Size = new Size(170, 42);
             btnNewRequest.TabIndex = 10;
             btnNewRequest.Text = "+ New Request";
             btnNewRequest.UseVisualStyleBackColor = false;
+            // 
+            // btnEditRequest
+            // 
+            btnEditRequest.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnEditRequest.BackColor = Color.FromArgb(24, 48, 71);
+            btnEditRequest.Cursor = Cursors.Hand;
+            btnEditRequest.Enabled = false;
+            btnEditRequest.FlatAppearance.BorderSize = 0;
+            btnEditRequest.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 65, 91);
+            btnEditRequest.FlatStyle = FlatStyle.Flat;
+            btnEditRequest.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnEditRequest.ForeColor = Color.White;
+            btnEditRequest.Location = new Point(650, 255);
+            btnEditRequest.Name = "btnEditRequest";
+            btnEditRequest.Size = new Size(78, 42);
+            btnEditRequest.TabIndex = 12;
+            btnEditRequest.Text = "Edit";
+            btnEditRequest.UseVisualStyleBackColor = false;
+            btnEditRequest.Click += btnEditRequest_Click;
+            // 
+            // btnDeleteRequest
+            // 
+            btnDeleteRequest.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnDeleteRequest.BackColor = Color.FromArgb(165, 42, 50);
+            btnDeleteRequest.Cursor = Cursors.Hand;
+            btnDeleteRequest.Enabled = false;
+            btnDeleteRequest.FlatAppearance.BorderSize = 0;
+            btnDeleteRequest.FlatAppearance.MouseOverBackColor = Color.FromArgb(116, 27, 37);
+            btnDeleteRequest.FlatStyle = FlatStyle.Flat;
+            btnDeleteRequest.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnDeleteRequest.ForeColor = Color.White;
+            btnDeleteRequest.Location = new Point(735, 255);
+            btnDeleteRequest.Name = "btnDeleteRequest";
+            btnDeleteRequest.Size = new Size(78, 42);
+            btnDeleteRequest.TabIndex = 13;
+            btnDeleteRequest.Text = "Delete";
+            btnDeleteRequest.UseVisualStyleBackColor = false;
+            btnDeleteRequest.Click += btnDeleteRequest_Click;
             // 
             // dgvRequests
             // 
@@ -340,6 +380,7 @@ namespace Blood_Managment
             dgvRequests.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvRequests.Size = new Size(960, 265);
             dgvRequests.TabIndex = 11;
+            dgvRequests.SelectionChanged += dgvRequests_SelectionChanged;
             // 
             // colRequestId
             // 
@@ -405,6 +446,8 @@ namespace Blood_Managment
             BackColor = Color.FromArgb(244, 243, 244);
             Controls.Add(dgvRequests);
             Controls.Add(btnNewRequest);
+            Controls.Add(btnDeleteRequest);
+            Controls.Add(btnEditRequest);
             Controls.Add(cmbStatus);
             Controls.Add(cmbBloodType);
             Controls.Add(txtSearchRequests);
@@ -454,6 +497,8 @@ namespace Blood_Managment
         private ComboBox cmbBloodType;
         private ComboBox cmbStatus;
         private Button btnNewRequest;
+        private Button btnEditRequest;
+        private Button btnDeleteRequest;
         private DataGridView dgvRequests;
         private DataGridViewTextBoxColumn colRequestId;
         private DataGridViewTextBoxColumn colPatientName;
